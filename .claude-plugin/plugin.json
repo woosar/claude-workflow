@@ -1,0 +1,11 @@
+{
+  "name": "dev-workflow",
+  "description": "Sets up an issue, branch, worktree and pull request workflow for Claude Code in a GitHub repo, with plan reviews and version tags.",
+  "author": {
+    "name": "woosar",
+    "url": "https://github.com/woosar"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/woosar/claude-workflow",
+  "keywords": ["workflow", "github", "git", "worktrees", "pull-requests", "versioning"]
+}

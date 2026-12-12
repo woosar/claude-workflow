@@ -1,0 +1,15 @@
+{
+  "name": "woosar",
+  "owner": {
+    "name": "woosar",
+    "url": "https://github.com/woosar"
+  },
+  "description": "A GitHub workflow for Claude Code, as an installable plugin.",
+  "plugins": [
+    {
+      "name": "dev-workflow",
+      "source": "./",
+      "description": "Sets up an issue, branch, worktree and pull request workflow for Claude Code in a GitHub repo, with plan reviews and version tags."
+    }
+  ]
+}
