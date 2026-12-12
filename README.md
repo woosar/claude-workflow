@@ -28,7 +28,7 @@ To update: `claude plugin marketplace update woosar`, then `claude plugin update
 
 Run the setup again later to pull in improvements.
 
-Claude offers the setup once per repo. Say no, and it won't ask there again. The answer is only stored on your computer, in `~/.claude/plugins/data/`.
+Claude offers the setup once per repo and then doesn't ask there again, whatever you answer. That is only remembered on your computer, in `~/.claude/plugins/data/`.
 
 If your repo already has a release tool such as semantic-release, the setup asks before replacing it, and installs nothing if you want to keep it.
 

@@ -82,6 +82,7 @@ check "next-version.sh matches its template" "" "$(diff "$templates/next-version
 # The hook that offers the setup
 hook="$PWD/hooks/offer-setup.sh"
 data="$work/plugin data"
+unset CLAUDE_CODE_SESSION_ATTENDED
 offer() { # <folder>: prints offer, silent or the exit code
   local out
   out="$(cd "$1" && CLAUDE_PLUGIN_DATA="$data" bash "$hook" 2>&1)" || { echo "exit $?"; return; }
@@ -103,13 +104,12 @@ touch "$work/set-up/.claude/rules/git-workflow.md"
 check "already set up, no offer" silent "$(offer "$work/set-up")"
 new_repo https https://github.com/a/b.c.git
 check "offers with an https remote" offer "$(offer "$work/https")"
-check "offers until there is an answer" offer "$(offer "$work/https")"
+check "offers only once" silent "$(offer "$work/https")"
 new_repo ssh git@github.com:a/b.c
-check "offers with an ssh remote" offer "$(offer "$work/ssh")"
-mark="$(cd "$work/https" && CLAUDE_PLUGIN_DATA="$data" bash "$hook" | grep -oP 'touch ".*"$')"
-bash -c "$mark"
-check "answered, no offer" silent "$(offer "$work/https")"
-check "answered in another clone, no offer" silent "$(offer "$work/ssh")"
+check "offered in another clone, no offer" silent "$(offer "$work/ssh")"
+new_repo ssh-new git@github.com:a/ssh-new.git
+check "nobody there, no offer" silent "$(CLAUDE_CODE_SESSION_ATTENDED=0 offer "$work/ssh-new")"
+check "offers with an ssh remote" offer "$(offer "$work/ssh-new")"
 new_repo no-data https://github.com/a/no-data
 check "no data folder, no offer" "" "$(cd "$work/no-data" && env -u CLAUDE_PLUGIN_DATA bash "$hook")"
 
