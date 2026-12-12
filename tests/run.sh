@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Tests the version scripts and checks the templates against SKILL.md.
+# Tests the version scripts and the hook, and checks the templates against SKILL.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-skill="skills/setup-git-workflow"
+skill="skills/setup"
 templates="$skill/templates"
 failed=0
 
@@ -68,6 +68,50 @@ sed '6s/0.3.1/0.4.0/' "$work/Cargo.lock" > "$work/lock.expected"
 check "stamps only the workspace version" "" "$(diff "$work/toml.expected" "$work/Cargo.toml" || true)"
 check "stamps only workspace packages"    "" "$(diff "$work/lock.expected" "$work/Cargo.lock" || true)"
 check "invalid version fails" error "$(cd "$work" && bash "$stamp" 0.4 2>/dev/null || echo error)"
+
+# This repo's own stamp script
+mkdir -p "$work/plugin/.claude-plugin"
+cp .claude-plugin/plugin.json "$work/plugin/.claude-plugin/"
+sed -E 's/^(  "version": )"[^"]*"/\1"9.8.7"/' .claude-plugin/plugin.json > "$work/plugin.expected"
+stamp="$PWD/.github/scripts/stamp-version.sh"
+(cd "$work/plugin" && bash "$stamp" v9.8.7)
+check "stamps only the plugin version" "" "$(diff "$work/plugin.expected" "$work/plugin/.claude-plugin/plugin.json" || true)"
+check "invalid plugin version fails" error "$(cd "$work/plugin" && bash "$stamp" 9.8 2>/dev/null || echo error)"
+check "next-version.sh matches its template" "" "$(diff "$templates/next-version.sh" .github/scripts/next-version.sh || true)"
+
+# The hook that offers the setup
+hook="$PWD/hooks/offer-setup.sh"
+data="$work/plugin data"
+offer() { # <folder>: prints offer, silent or the exit code
+  local out
+  out="$(cd "$1" && CLAUDE_PLUGIN_DATA="$data" bash "$hook" 2>&1)" || { echo "exit $?"; return; }
+  [[ "$out" == *"dev-workflow:setup"* ]] && echo offer || echo "silent$out"
+}
+new_repo() { # <folder> <remote url or empty>
+  git init -q "$work/$1"
+  if [[ -n "$2" ]]; then git -C "$work/$1" remote add origin "$2"; fi
+}
+mkdir "$work/no-repo"
+check "no repo, no offer" silent "$(GIT_CEILING_DIRECTORIES="$work" offer "$work/no-repo")"
+new_repo no-remote ""
+check "no remote, no offer" silent "$(offer "$work/no-remote")"
+new_repo gitlab https://gitlab.com/a/b.git
+check "not on GitHub, no offer" silent "$(offer "$work/gitlab")"
+new_repo set-up https://github.com/a/set-up.git
+mkdir -p "$work/set-up/.claude/rules"
+touch "$work/set-up/.claude/rules/git-workflow.md"
+check "already set up, no offer" silent "$(offer "$work/set-up")"
+new_repo https https://github.com/a/b.c.git
+check "offers with an https remote" offer "$(offer "$work/https")"
+check "offers until there is an answer" offer "$(offer "$work/https")"
+new_repo ssh git@github.com:a/b.c
+check "offers with an ssh remote" offer "$(offer "$work/ssh")"
+mark="$(cd "$work/https" && CLAUDE_PLUGIN_DATA="$data" bash "$hook" | grep -oP 'touch ".*"$')"
+bash -c "$mark"
+check "answered, no offer" silent "$(offer "$work/https")"
+check "answered in another clone, no offer" silent "$(offer "$work/ssh")"
+new_repo no-data https://github.com/a/no-data
+check "no data folder, no offer" "" "$(cd "$work/no-data" && env -u CLAUDE_PLUGIN_DATA bash "$hook")"
 
 for name in $(grep -rhoP '(?<!\$)\{\{\K[a-z0-9.-]+' "$templates" | sort -u); do
   grep -q "\`$name\`" "$skill/SKILL.md" || check "placeholder $name is in SKILL.md" yes no

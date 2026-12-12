@@ -1,12 +1,11 @@
 ---
-name: setup-git-workflow
-description: Install the issue, branch, worktree and pull request workflow in a GitHub repo, or update a repo that already has it.
-disable-model-invocation: true
+name: setup
+description: Install the dev workflow (issues, branches, worktrees, pull requests, automatic version tags, code rules) in a GitHub repo, or update a repo that already has it. Use only when the user asks for this setup or accepts the offer to set it up.
 ---
 
-# Set up the Git workflow
+# Set up the dev workflow
 
-Install an adapted copy of the workflow in the current repo. The repo owns its copy: Claude loads it in every session there, and changes to it are reviewed there like any other change.
+Install an adapted copy of the workflow in the current repo. The repo owns its copy: Claude loads it in every session there and follows it without being asked, and changes to it are reviewed there like any other change.
 
 The templates are in [templates/](templates/) next to this file. [templates/git-workflow.md](templates/git-workflow.md) is the workflow itself. Read it first.
 
@@ -14,12 +13,14 @@ The templates are in [templates/](templates/) next to this file. [templates/git-
 
 Find out as much as possible before asking anything:
 
-- **GitHub:** `gh auth status`, then `gh repo view --json nameWithOwner,visibility,defaultBranchRef,hasIssuesEnabled`, the merge settings (`gh api repos/<repo>`), labels, open issues and whether Actions is enabled. Stop if there is no GitHub remote or `gh` isn't logged in, and say what is missing.
+- **GitHub:** `gh auth status`, then `gh repo view --json nameWithOwner,visibility,defaultBranchRef,hasIssuesEnabled`, the merge settings (`gh api repos/<repo>`), labels, open issues and pull requests, the user's permission (`gh repo view --json viewerPermission`) and whether Actions is enabled (`gh api repos/<repo>/actions/permissions`).
+- **Stop and say what is missing** if there is no GitHub remote, `gh` isn't logged in, the user is not an admin of the repo (the merge settings need it), or a pull request with this setup is already open. If Actions is disabled, ask the user to enable it: the version tags depend on it.
 - **Base branch:** the branch that work is merged into. Usually the default branch, but check what `CLAUDE.md` and the recent history say.
 - **Branch protection:** `gh api repos/<repo>/rules/branches/<base>` and `gh api repos/<repo>/branches/<base>/protection`. A 403 that mentions upgrading means the plan has none.
 - **Local state:** uncommitted files and commits that aren't on GitHub yet. Branches start from the GitHub state, so unpushed commits on the base branch have to be pushed first. Ask before pushing them.
 - **Existing rules:** `CLAUDE.md`, `AGENTS.md`, `.claude/rules/`, `CONTRIBUTING.md`, git hooks (`git config core.hooksPath`, `.githooks/`, `.husky/`), commit style, templates and workflows in `.github/`.
-- **Versions:** existing `v*` tags, what creates them, which manifests hold a version, and what reads it.
+- **Versions:** existing `v*` tags, what creates them (a release tool such as semantic-release, a hook, a workflow, a person), which manifests hold a version, and what reads it.
+- **Languages:** which code rules fit. See "Code rules" below.
 - **Build and test:** the commands, how heavy they are, and which files a fresh worktree lacks because they aren't in git.
 - **Backlog:** where planned work lives now.
 
@@ -29,8 +30,9 @@ If `.claude/rules/git-workflow.md` already exists, continue with "Updating" belo
 
 Report where the repo's current rules contradict this workflow. Then ask about those conflicts and about anything the repo didn't answer, with a recommendation for each question:
 
-- **Optional parts:** worktree per agent, version tags on merge, gh guide. Recommend the first two, and the guide only if several people or machines work on the repo.
-- **What counts as breaking,** if version tags are wanted. Propose a definition that fits: the public API for a library, saved data for an app or game, the interface and config for a command-line tool or service.
+- **Optional parts:** worktree per agent, the code rules that fit the repo, gh guide. Recommend the first two, and the guide only if several people or machines work on the repo.
+- **An existing release system.** Version tags are a fixed part: every merged pull request gets at least a PATCH, from GitHub Actions and never from Claude. Two systems would fight over the tags, so show what would be removed and ask. If the user wants to keep the old one, stop here and install nothing.
+- **What counts as breaking.** Propose a definition that fits: the public API for a library, saved data for an app or game, the interface and config for a command-line tool or service.
 
 ## 3. Show the plan and wait
 
@@ -38,7 +40,7 @@ List the files to add or change, the rules that will be replaced, the labels and
 
 ## 4. Set up GitHub
 
-- Labels `chore` ("Tooling, settings, dependencies"), and `breaking` with version tags. Create `enhancement`, `bug` and `documentation` if they are missing.
+- Labels `chore` ("Tooling, settings, dependencies") and `breaking` ("Breaks something users rely on"). Create `enhancement`, `bug` and `documentation` if they are missing.
 - Merge settings:
 
   ```sh
@@ -46,11 +48,11 @@ List the files to add or change, the rules that will be replaced, the labels and
     -F delete_branch_on_merge=true -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY
   ```
 
-- An issue, "Set up the Git workflow", labelled `chore`.
+- An issue, "Set up the dev workflow", labelled `chore`.
 
 ## 5. Install
 
-Work on `chore/<issue>-git-workflow`, in a worktree if that part was chosen.
+Work on `chore/<issue>-dev-workflow`, in a worktree if that part was chosen.
 
 | Template | Goes to | When |
 |---|---|---|
@@ -58,10 +60,11 @@ Work on `chore/<issue>-git-workflow`, in a worktree if that part was chosen.
 | `bug.md`, `feature.md` | `.github/ISSUE_TEMPLATE/` | always |
 | `pull_request_template.md` | `.github/` | always |
 | `setup-gh.md` | `docs/` | gh guide |
-| `versioning.md` | `docs/` | version tags |
-| `tag-on-merge.yml` | `.github/workflows/` | version tags |
-| `next-version.sh` | `.github/scripts/` | version tags |
+| `versioning.md` | `docs/` | always |
+| `tag-on-merge.yml` | `.github/workflows/` | always |
+| `next-version.sh` | `.github/scripts/` | always |
 | `stamp-version-cargo.sh` | `.github/scripts/stamp-version.sh` | version in `Cargo.toml` |
+| `rust.md`, `csharp-unity.md`, `tauri.md` | `.claude/rules/` | code rules, see below |
 
 - **Placeholders** look like `{{base}}`. Replace every one. `${{ … }}` in the workflow is GitHub's own syntax and stays.
 - **Optional blocks** run from `IF <name>` to `END <name>`. Keep the content of those that apply and delete the others. Always delete the marker lines.
@@ -69,6 +72,19 @@ Work on `chore/<issue>-git-workflow`, in a worktree if that part was chosen.
 - **The repo's own rules come first** for everything this workflow doesn't cover. If the repo forbids comments in code, for example, strip them from the scripts and the YAML.
 - **Existing files:** never overwrite one without showing the difference first. Merge instead.
 - **`CLAUDE.md`:** add a short section that points to `.claude/rules/git-workflow.md`, and replace the old rules the user agreed to drop. Two rules that contradict each other are worse than none. Create the file if it doesn't exist.
+
+### Code rules
+
+| Template | Fits |
+|---|---|
+| `rust.md` | a repo with a `Cargo.toml` |
+| `csharp-unity.md` | a Unity project (`ProjectSettings/ProjectVersion.txt`), not other C# |
+| `tauri.md` | a Tauri app (`tauri.conf.json`) with a TypeScript frontend |
+
+- They are the plugin author's opinions, not part of the workflow. Say so, name the rules the existing code breaks most, and let the user drop any of them.
+- If the repo's own rules contradict one, show both and ask which one stays. Change the installed copy accordingly.
+- Installing them changes no code. Never start refactoring existing code to match them unless the user asks.
+- Their `paths` frontmatter makes them load only for matching files. Adjust the paths if the code lives in an unusual place, and keep the frontmatter.
 
 ### Placeholders
 
@@ -82,6 +98,7 @@ Work on `chore/<issue>-git-workflow`, in a worktree if that part was chosen.
 | `extra-labels`, `glossary` | project labels with their meaning, path of the glossary |
 | `worktree-setup` | what to copy, generate or install in a fresh worktree |
 | `heavy-builds` | why builds must not run at the same time |
+| `code-rules` | the installed code rule files, such as `.claude/rules/rust.md` |
 | `product`, `audience` | what is versioned and who notices a change, such as "the game", "players" |
 | `breaking-definition`, `feature-definition` | one sentence and a list of concrete cases each |
 | `manifests`, `version-location` | files that get the version, and where a user can read it |
@@ -90,7 +107,7 @@ Work on `chore/<issue>-git-workflow`, in a worktree if that part was chosen.
 
 | Block | Keep when |
 |---|---|
-| `gh-guide`, `worktrees`, `versions` | the part was chosen |
+| `gh-guide`, `worktrees`, `code-rules` | the part was chosen |
 | `unprotected` | the base branch has no protection on GitHub |
 | `extra-labels`, `glossary` | the project has them |
 | `worktree-setup` | a fresh worktree needs more than a checkout |
@@ -102,7 +119,8 @@ Work on `chore/<issue>-git-workflow`, in a worktree if that part was chosen.
 ### Versions
 
 - The workflow counts up from the highest `vX.Y.Z` tag on GitHub, and from `v0.0.0` if there is none. Push existing tags first.
-- Remove whatever creates versions now, such as a commit hook. Two systems would fight over the tags.
+- Remove whatever creates versions now, as agreed in step 2.
+- `tag-on-merge.yml` must be on the repo's default branch to run. If the base branch is another one, tell the user that it starts working once the file gets there.
 - For a manifest other than `Cargo.toml`, write a small `stamp-version.sh` that takes `vX.Y.Z` and updates the manifest and its lockfile.
 - With `versions-stamped`, the workflow pushes to the base branch. If that branch is protected, the push fails unless GitHub Actions may bypass the rule. Prefer `versions-tag-only` there.
 
@@ -118,7 +136,7 @@ Work on `chore/<issue>-git-workflow`, in a worktree if that part was chosen.
 - `stamp-version.sh` changes only version lines. Run it, check the diff and whether the package manager accepts the lockfile (`cargo metadata --locked`), then revert it.
 - Read the finished rules once from top to bottom: no contradictions, nothing that isn't true for this repo.
 
-Commit, push and open the PR with the new template. Merging is the user's step. Tell them what is left to do afterwards, such as turning off a replaced hook in their clone.
+Commit, push and open the PR with the new template. Merging is the user's step. Tell them that the merge should create the first version tag, and what is left to do afterwards, such as turning off a replaced hook in their clone. Never create the tag yourself if it doesn't appear: look at the workflow run instead.
 
 ## Updating
 
