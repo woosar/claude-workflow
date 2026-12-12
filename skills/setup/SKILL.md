@@ -118,7 +118,8 @@ Work on `chore/<issue>-dev-workflow`, in a worktree if that part was chosen.
 
 ### Versions
 
-- The workflow counts up from the highest `vX.Y.Z` tag on GitHub, and from `v0.0.0` if there is none. Push existing tags first.
+- The workflow counts up from the highest `vX.Y.Z` tag on GitHub, and from `v0.0.0` if there is none. Existing local tags have to be on GitHub first.
+- If a manifest or a published release has a higher version than the highest tag, the first merge would go back to a lower one. Ask the user to push a starting tag with the current version before they merge, and give them the commands. Don't push it yourself.
 - Remove whatever creates versions now, as agreed in step 2.
 - `tag-on-merge.yml` must be on the repo's default branch to run. If the base branch is another one, tell the user that it starts working once the file gets there.
 - For a manifest other than `Cargo.toml`, write a small `stamp-version.sh` that takes `vX.Y.Z` and updates the manifest and its lockfile.
