@@ -1,0 +1,17 @@
+{
+  "description": "Offers the dev workflow setup once in GitHub repos that don't have it yet",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/offer-setup.sh\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

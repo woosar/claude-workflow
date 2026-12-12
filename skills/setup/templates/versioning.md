@@ -1,6 +1,6 @@
 # Versioning
 
-Every pull request merged into `{{base}}` gets a version tag `vMAJOR.MINOR.PATCH` and a GitHub Release. Nobody tags by hand: `.github/workflows/tag-on-merge.yml` does it when a pull request is merged.
+Every pull request merged into `{{base}}` gets a version tag `vMAJOR.MINOR.PATCH` and a GitHub Release. There is no merge without a new version: every pull request is at least a PATCH. Nobody tags by hand, and Claude never does: `.github/workflows/tag-on-merge.yml` does it when a pull request is merged.
 
 ## How the bump is chosen
 
@@ -55,7 +55,7 @@ The project stays on major version 0 until its first stable release. While MAJOR
 - `breaking` bumps MINOR instead of MAJOR, so a project that still changes a lot doesn't reach `v40.0.0`.
 - Still add the `breaking` label when it applies: it's recorded on the pull request, and it starts to count after `v1.0.0`.
 
-Going to `v1.0.0` is a deliberate step that the user takes by pushing that tag once. Nothing in the workflow does it.
+Going to `v1.0.0` is a deliberate step that the user takes by pushing that tag once. Neither the workflow nor Claude does it.
 
 <!-- END pre-1.0 -->
 ## Where the version shows up

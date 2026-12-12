@@ -1,20 +1,17 @@
 # dev-workflow
 
-A Git and GitHub workflow for [Claude Code](https://code.claude.com), installed in your repo by one command.
+A plugin for [Claude Code](https://code.claude.com). Ask for a change, and Claude takes it from issue to pull request on its own. You review and merge, and GitHub Actions releases the next version.
 
 - **Issues** are the backlog. Problems found along the way become issues too.
 - **One branch per issue**, each in its own worktree with its own agent.
 - **Pull requests only.** Claude never pushes to your main branch and never merges.
+- **A version for every merge.** Each merged pull request gets the next `vX.Y.Z` and a GitHub Release. GitHub Actions does that, never Claude.
 - **Plan reviews:** every PR that carries out a plan says what went differently and why.
-- **Version tags:** each merge gets the next `vX.Y.Z` and a GitHub Release.
-
-Worktrees and version tags are optional.
+- **Code rules** for Rust, C# in Unity and Tauri, if you want them.
 
 ## Install
 
-You need a repo on GitHub and the [GitHub CLI](https://cli.github.com), logged in.
-
-**Claude Code plugin:**
+You need a repo on GitHub that you are an admin of, and the [GitHub CLI](https://cli.github.com), logged in.
 
 ```sh
 claude plugin marketplace add woosar/claude-workflow
@@ -23,27 +20,45 @@ claude plugin install dev-workflow@woosar
 
 To update: `claude plugin marketplace update woosar`, then `claude plugin update dev-workflow@woosar`. You can also turn on auto-update for the marketplace in `/plugin`.
 
-**Or copy the skill** with [skills.sh](https://skills.sh), if you want to edit it yourself:
-
-```sh
-npx skills@latest add woosar/claude-workflow
-```
-
-Pick one of the two, or you get the skill twice.
-
 ## Use
 
-In the repo you want to set up, start Claude Code and run `/dev-workflow:setup-git-workflow` (`/setup-git-workflow` if you copied the skill).
+1. **Start Claude Code in your repo.** If the workflow isn't set up there yet, Claude offers to do it. You can also run `/dev-workflow:setup` yourself.
+2. **Set it up, once per repo.** Claude looks at the repo, asks about conflicts with your current rules, shows you a plan and opens a pull request with the adapted files. Merge it.
+3. **Just ask for changes.** From then on the rules load in every session, also for teammates who don't have the plugin.
 
-It looks at the repo, asks about conflicts with your current rules, shows you a plan, and opens a pull request with the adapted files. Run it again later to pull in improvements.
+Run the setup again later to pull in improvements.
+
+How often Claude stops to ask for permission, for example before it runs `git` or `gh`, depends on your [permission settings](https://code.claude.com/docs/en/permissions). The plugin doesn't change them, apart from access to the worktree folder.
+
+Claude offers the setup once per repo and then doesn't ask there again, whatever you answer. That is only remembered on your computer, in `~/.claude/plugins/data/`.
+
+If your repo already has a release tool such as semantic-release, the setup asks before replacing it, and installs nothing if you want to keep it.
 
 ## What you get
 
 | File | Purpose |
 |---|---|
-| `.claude/rules/git-workflow.md` | the rules, loaded in every session |
+| `.claude/rules/git-workflow.md` | the workflow, loaded in every session |
+| `.claude/rules/rust.md`, `csharp-unity.md`, `tauri.md` | code rules, loaded only for matching files (optional) |
 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | templates |
-| `.github/workflows/tag-on-merge.yml`, `.github/scripts/`, `docs/versioning.md` | version tags (optional) |
+| `.github/workflows/tag-on-merge.yml`, `.github/scripts/`, `docs/versioning.md` | a version for every merge |
+| `.claude/settings.json` | lets Claude write in the folder with the worktrees |
 | `docs/setup-gh.md` | how to install the GitHub CLI (optional) |
 
 It also adds a few labels and sets the repo to squash merges.
+
+The code rules are opinionated. Setup offers the ones that fit your repo, and you can drop any of them or change your copy.
+
+## Without the plugin
+
+If you want to edit the skill yourself, copy it with [skills.sh](https://skills.sh):
+
+```sh
+npx skills@latest add woosar/claude-workflow
+```
+
+Then run `/setup` in your repo. Claude doesn't offer it by itself this way. Use either the copy or the plugin, or you get the skill twice.
+
+## License
+
+[MIT](LICENSE)

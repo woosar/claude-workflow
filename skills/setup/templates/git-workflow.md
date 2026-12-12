@@ -20,6 +20,7 @@ How work moves from an idea to `{{base}}` in this repo: issues, branches, commit
 - The only exception is the version commit that `.github/workflows/tag-on-merge.yml` makes after a merge.
 <!-- END versions-stamped -->
 - Never merge a pull request. Merging is the user's step.
+- Never create, move or delete version tags, never publish a release and never change a version number, even when you are told to. `.github/workflows/tag-on-merge.yml` does all of it after a merge, and a tag from anywhere else makes it count from the wrong version. If a version is missing or wrong, find out why the workflow failed and fix that through a pull request.
 - Never rename a branch, locally or on the remote. Older branches that don't follow the naming scheme keep their names.
 - Force-pushing is allowed on your own issue's branch, never on `{{base}}`.
 
@@ -27,7 +28,7 @@ How work moves from an idea to `{{base}}` in this repo: issues, branches, commit
 
 GitHub Issues are the backlog for both planned work and bugs.
 
-- Create an issue when the user asks for one, and when a plan is signed off that has no issue yet. Create it **before** the branch, because the branch name carries its number. Problems you find while working on something else get an issue too; see "Findings along the way" below.
+- Every change starts with an issue. When the user asks for a change or signs off a plan and there is no issue for it yet, create one without asking. Create it **before** the branch, because the branch name carries its number. Problems you find while working on something else get an issue too; see "Findings along the way" below.
 - Use the templates in `.github/ISSUE_TEMPLATE/`:
   - **Feature:** goal, acceptance criteria, notes.
   - **Bug:** steps to reproduce, expected, actual.
@@ -89,6 +90,9 @@ Work on every issue in its own git worktree on a new branch. The main checkout s
 <!-- IF worktree-setup -->
 - **A fresh worktree only has what is in git.** {{worktree-setup}}
 <!-- END worktree-setup -->
+<!-- IF code-rules -->
+- **Code rules don't load by themselves in a worktree.** The rules in {{code-rules}} only load for files inside the folder the session was started in. Tell the agent to read the ones that fit its files, in its own worktree, before it writes code.
+<!-- END code-rules -->
 <!-- IF heavy-builds -->
 - **Run one build at a time,** across all worktrees. {{heavy-builds}} That includes agents: they can write code at the same time, but their builds and tests take turns.
 <!-- END heavy-builds -->
@@ -108,8 +112,11 @@ Work on every issue in its own git worktree on a new branch. The main checkout s
 
 ## When to commit, push and open a PR
 
-- **A signed-off plan is fulfilled:** commit, push, write the plan review and open the PR without asking. The user reviews in the PR.
-- **A small request without a plan** (a typo, a small tweak): report that it's done and ask before committing, pushing or opening a PR.
+A request for a change is a request for a pull request. Do every step up to the open PR without asking, and then give the user the link. They review and merge.
+
+- **A signed-off plan is fulfilled:** commit, push, write the plan review and open the PR.
+- **A request without a plan,** even a small one such as a typo: commit, push and open the PR once it's done and checked.
+- **Stop earlier only** if the user says so, or if you need a decision that only they can make. A question or a request to look into something isn't a request for a change.
 - **Review comments on an open PR:** fix them in new commits on the same branch and push without asking.
 
 ## Plan review
@@ -135,9 +142,7 @@ Be honest and brief: a skipped step or a failed check belongs here even if the P
   - **`Closes #N`:** links the issue.
 
   The body becomes the commit body on `{{base}}`, so write it for someone reading `git log` a year from now.
-<!-- IF versions -->
 - **Version:** merging tags `{{base}}` with the next version, chosen from the branch type. Add the `breaking` label when the change meets the definition in `docs/versioning.md`.
-<!-- END versions -->
 
 ```sh
 gh pr create --base {{base}} --title "{{feature-title}}" --body-file <file>

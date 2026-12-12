@@ -1,12 +1,14 @@
-# Tags every pull request merged into {{base}} with the next vMAJOR.MINOR.PATCH
+# Tags every pull request merged into master with the next vMAJOR.MINOR.PATCH
 # and publishes a GitHub Release with the PR title and body as notes.
 # Bump rules: docs/versioning.md
 name: Tag on merge
 
+# pull_request_target, because pull_request gets a read-only token for pull
+# requests from forks. Only the base branch is checked out, after the merge.
 on:
-  pull_request:
+  pull_request_target:
     types: [closed]
-    branches: [{{base}}]
+    branches: [master]
 
 permissions:
   contents: write
@@ -25,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: {{base}}
+          ref: master
           fetch-depth: 0
           fetch-tags: true
 
@@ -45,26 +47,19 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      # IF versions-stamped
       - name: Write the version into the manifests
         env:
           TAG: ${{ steps.version.outputs.tag }}
         run: |
           bash .github/scripts/stamp-version.sh "$TAG"
-          git commit -am "Release $TAG"
-          git pull --rebase origin {{base}}
-          git push origin HEAD:{{base}}
+          git diff --quiet || git commit -am "Release $TAG"   # already there if this is a re-run
+          git pull --rebase origin master
+          git push origin HEAD:master
 
-      # END versions-stamped
       - name: Tag the release commit
         env:
           TAG: ${{ steps.version.outputs.tag }}
-          # IF versions-tag-only
-          SHA: ${{ github.event.pull_request.merge_commit_sha }}
-          # END versions-tag-only
-          # IF versions-stamped
           SHA: HEAD
-          # END versions-stamped
           TITLE: ${{ github.event.pull_request.title }}
         run: |
           git tag -a "$TAG" "$SHA" -m "$TITLE"
