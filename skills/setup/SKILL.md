@@ -135,7 +135,7 @@ Worktrees are outside the folder that a session starts in. Without this entry, C
 - The workflow counts up from the highest `vX.Y.Z` tag on GitHub, and from `v0.0.0` if there is none. Existing local tags have to be on GitHub first.
 - If a manifest or a published release has a higher version than the highest tag, the first merge would go back to a lower one. Ask the user to push a starting tag with the current version before they merge, and give them the commands. Don't push it yourself.
 - Remove whatever creates versions now, as agreed in step 2.
-- `tag-on-merge.yml` must be on the repo's default branch to run. If the base branch is another one, tell the user that it starts working once the file gets there.
+- `tag-on-merge.yml` runs on the push that a merge makes. A push without a pull request gets no version.
 - For a manifest other than `Cargo.toml`, write a small `stamp-version.sh` that takes `vX.Y.Z` and updates the manifest and its lockfile.
 - With `versions-stamped`, the workflow pushes to the base branch. If that branch is protected, the push fails unless GitHub Actions may bypass the rule. Prefer `versions-tag-only` there.
 
