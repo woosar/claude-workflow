@@ -28,6 +28,8 @@ To update: `claude plugin marketplace update woosar`, then `claude plugin update
 
 Run the setup again later to pull in improvements.
 
+How often Claude stops to ask for permission, for example before it runs `git` or `gh`, depends on your [permission settings](https://code.claude.com/docs/en/permissions). The plugin doesn't change them, apart from access to the worktree folder.
+
 Claude offers the setup once per repo and then doesn't ask there again, whatever you answer. That is only remembered on your computer, in `~/.claude/plugins/data/`.
 
 If your repo already has a release tool such as semantic-release, the setup asks before replacing it, and installs nothing if you want to keep it.
@@ -40,6 +42,7 @@ If your repo already has a release tool such as semantic-release, the setup asks
 | `.claude/rules/rust.md`, `csharp-unity.md`, `tauri.md` | code rules, loaded only for matching files (optional) |
 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | templates |
 | `.github/workflows/tag-on-merge.yml`, `.github/scripts/`, `docs/versioning.md` | a version for every merge |
+| `.claude/settings.json` | lets Claude write in the folder with the worktrees |
 | `docs/setup-gh.md` | how to install the GitHub CLI (optional) |
 
 It also adds a few labels and sets the repo to squash merges.

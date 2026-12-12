@@ -52,7 +52,7 @@ List the files to add or change, the rules that will be replaced, the labels and
 
 ## 5. Install
 
-Work on `chore/<issue>-dev-workflow`, in a worktree if that part was chosen.
+Work on `chore/<issue>-dev-workflow`, in a worktree if that part was chosen. If you can't write in the worktree folder, ask the user to run `/add-dir` with its full path.
 
 | Template | Goes to | When |
 |---|---|---|
@@ -72,6 +72,20 @@ Work on `chore/<issue>-dev-workflow`, in a worktree if that part was chosen.
 - **The repo's own rules come first** for everything this workflow doesn't cover. If the repo forbids comments in code, for example, strip them from the scripts and the YAML.
 - **Existing files:** never overwrite one without showing the difference first. Merge instead.
 - **`CLAUDE.md`:** add a short section that points to `.claude/rules/git-workflow.md`, and replace the old rules the user agreed to drop. Two rules that contradict each other are worse than none. Create the file if it doesn't exist.
+
+### Access to the worktrees
+
+With the `worktrees` part, add the worktree folder to `.claude/settings.json`, and keep whatever else is in there:
+
+```json
+{
+  "permissions": {
+    "additionalDirectories": ["../<repo-dir>.wt"]
+  }
+}
+```
+
+Worktrees are outside the folder that a session starts in. Without this entry, Claude asks for permission at every step there. It takes effect once the user has merged it and accepted it in the trust dialog, so mention it in the plan and in the PR.
 
 ### Code rules
 
@@ -135,6 +149,7 @@ Work on `chore/<issue>-dev-workflow`, in a worktree if that part was chosen.
 
 - `bash .github/scripts/next-version.sh <latest tag> chore/1-x not-breaking` prints the expected version.
 - `stamp-version.sh` changes only version lines. Run it, check the diff and whether the package manager accepts the lockfile (`cargo metadata --locked`), then revert it.
+- With worktrees, `.claude/settings.json` is valid JSON and names the right folder.
 - Read the finished rules once from top to bottom: no contradictions, nothing that isn't true for this repo.
 
 Commit, push and open the PR with the new template. Merging is the user's step. Tell them that the merge should create the first version tag, and what is left to do afterwards, such as turning off a replaced hook in their clone. Never create the tag yourself if it doesn't appear: look at the workflow run instead.
