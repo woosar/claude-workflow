@@ -500,7 +500,7 @@ Never use `l`, `O` or `I` as a name.
 
 ### Expressiveness
 
-**No meaningless names:** `data`, `info`, `obj`, `item`, `val`, `tmp`, `res`, `ret`, `stuff`, `thing`, `manager`, `handler`, `do_it`, `process`. Loop variables are the exception: `for item in items` is fine.
+**No meaningless names:** `data`, `info`, `obj`, `item`, `val`, `tmp`, `res`, `ret`, `stuff`, `thing`, `manager`, `handler`, `do_it`, `process`. Loop variables are the exception: generic names such as `item`, `entry` or `value` are fine there, as in `for item in items`.
 
 ```python
 # Avoid
