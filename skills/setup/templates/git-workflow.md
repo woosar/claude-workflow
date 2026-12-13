@@ -67,6 +67,8 @@ Issues are often too vague to build from. When you are told to work on an existi
 2. **Enter plan mode** with the `EnterPlanMode` tool, unless you are in it already. Stay in it until the plan is approved.
 3. **Read** the issue, its comments and the code it touches.
 4. **Interview the user** with the skills `grilling` and `domain-modeling`. Start both: together they are `grill-with-docs`, which only the user can start. If they are missing, do the same without them: ask in rounds, recommend an answer to each question, look up facts yourself, and go on until no decision is open. Mention once that `claude plugin install mattpocock-skills@claude-plugins-official` adds them.
+
+   Always ask with the interactive `AskUserQuestion` tool and never in plain chat text, even if a skill describes another format. Put the recommended answer first. If a round has more questions than fit in one prompt, ask several prompts in a row.
 5. **Write the plan** from the answers: the decisions, the steps, the acceptance criteria, how to test it, and any glossary entries and decision records to write. If the issue leaves nothing open, go straight to this step.
 6. **Ask for approval** with the `ExitPlanMode` tool. The approval also confirms the result of the interview, so don't ask for that separately.
 7. **Implement it** as soon as it is approved. It is now a signed-off plan: carry it out up to the open PR without asking again. Don't post the plan on the issue.
@@ -76,6 +78,24 @@ Glossary entries and decision records can't be written in plan mode. Collect the
 The main session does the planning before it starts an agent, because the agent can't ask the user. It gives the agent the full approved plan, because the agent can't see it otherwise.
 <!-- END worktrees -->
 
+<!-- IF copilot -->
+#### In GitHub Copilot
+
+The same steps apply, with these differences:
+
+- **Update the skills** (step 1) with Copilot's own commands, if the plugin is installed there:
+
+  ```sh
+  copilot plugin marketplace update mattpocock
+  copilot plugin update mattpocock-skills@mattpocock
+  ```
+
+  To install it: `copilot plugin marketplace add mattpocock/skills`, then `copilot plugin install mattpocock-skills@mattpocock`.
+- **Plan mode** (steps 2 and 6): if you can't switch to it yourself, tell the user once that `/plan`, or the plan mode in the Copilot app, turns it on. Carry on with the interview either way, but change no files until the user has approved the plan.
+- **Interview** (step 4): ask with the interactive question tool, `ask_user` in Copilot CLI. Ask in plain chat text only if there is no such tool.
+- **The cloud agent** on GitHub doesn't interview anyone; see "Copilot cloud agent" below.
+
+<!-- END copilot -->
 ### Findings along the way
 
 While working on anything in this repo, with or without a plan, you will notice problems the task doesn't cover. Record them as issues instead of fixing them on the side or only mentioning them in chat.
@@ -120,6 +140,9 @@ Work on every issue in its own git worktree on a new branch. The main checkout s
 <!-- IF heavy-builds -->
 - **Run one build at a time,** across all worktrees. {{heavy-builds}} That includes agents: they can write code at the same time, but their builds and tests take turns.
 <!-- END heavy-builds -->
+<!-- IF copilot -->
+- **If your session already runs in its own worktree,** as in the Copilot app, work there instead of creating another one. Only create the issue's branch in it: `git switch --no-track -c {{fix-branch}} origin/{{base}}`.
+<!-- END copilot -->
 - Remove the worktree once its pull request is merged: `git worktree remove ../{{repo-dir}}.wt/{{fix-dir}}`. If git refuses because of uncommitted work, look at that work instead of using `--force`.
 
 <!-- END worktrees -->
@@ -172,6 +195,17 @@ Be honest and brief: a skipped step or a failed check belongs here even if the P
 gh pr create --base {{base}} --title "{{feature-title}}" --body-file <file>
 ```
 
+<!-- IF copilot -->
+## Copilot cloud agent
+
+If you are Copilot working on GitHub instead of on the user's computer, these points replace the rules above:
+
+- **Branch:** stay on the `copilot/...` branch you were given. Don't create or rename a branch, and don't create a worktree.
+- **No interview and no approval:** nobody is there to answer. Where the issue leaves a decision open, pick the most sensible option and build it. List every such decision under **Assumptions** in the PR body, with the reason, so the user can object in the review.
+- **Always write `Closes #N`.** Your branch name doesn't say what kind of change it is, so the version comes from the label of that issue: `enhancement` is a feature, everything else a patch.
+- **Findings:** if you can't create an issue, list the finding in the PR body.
+
+<!-- END copilot -->
 ## Repository settings
 
 `{{repo}}` allows only squash merges, uses the PR title and body for the squash commit, and deletes the head branch after a merge. If one of these settings differs, tell the user instead of changing it.

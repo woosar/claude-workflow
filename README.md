@@ -27,6 +27,8 @@ claude plugin install mattpocock-skills@claude-plugins-official
 
 To update dev-workflow: `claude plugin marketplace update woosar`, then `claude plugin update dev-workflow@woosar`. You can also turn on auto-update for the marketplace in `/plugin`.
 
+For GitHub Copilot, see [below](#github-copilot).
+
 ## Use
 
 1. **Start Claude Code in your repo.** If the workflow isn't set up there yet, Claude offers to do it. You can also run `/dev-workflow:setup` yourself.
@@ -55,6 +57,32 @@ If your repo already has a release tool such as semantic-release, the setup asks
 It also adds a few labels and sets the repo to squash merges.
 
 The code rules are opinionated. Setup offers the ones that fit your repo, and you can drop any of them or change your copy.
+
+## GitHub Copilot
+
+The same plugin works in Copilot, instead of Claude or next to it. The setup asks who the repo is for.
+
+Install it in [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli):
+
+```sh
+copilot plugin marketplace add woosar/claude-workflow
+copilot plugin install dev-workflow@woosar
+```
+
+VS Code finds plugins that were installed with Copilot CLI. To install it there directly, run **Chat: Install Plugin from Source** and enter `https://github.com/woosar/claude-workflow`.
+
+Then run the setup in your repo. Copilot doesn't offer it by itself. In VS Code, type `/dev-workflow:setup`. In Copilot CLI, ask it to "set up the dev workflow in this repo", or look for the skill `setup` under `/skills`.
+
+| | Run the setup | Follow the workflow in a repo that is set up |
+|---|---|---|
+| VS Code, Copilot CLI | yes | yes |
+| Copilot app | yes, with the plugin from Copilot CLI or its own plugin page | yes |
+| JetBrains IDEs | no, use one of the others | yes |
+| Cloud agent on GitHub | no, use one of the others | yes, but without the interview: it lists its assumptions in the pull request |
+
+- The rules are in `.github/instructions/`, and `.github/copilot-instructions.md` points to them. If the repo is for Claude too, `.claude/rules/` points to the same files.
+- Copilot may not be able to switch to plan mode by itself. Use `/plan` if it asks you to.
+- The interview skills have their own marketplace there: `copilot plugin marketplace add mattpocock/skills`, then `copilot plugin install mattpocock-skills@mattpocock`.
 
 ## Without the plugin
 

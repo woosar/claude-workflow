@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 # Prints the next version tag for a merged pull request.
-# Usage: next-version.sh <latest tag or empty> <head branch> <breaking|not-breaking>
+# Usage: next-version.sh <latest tag or empty> <head branch> <breaking|not-breaking> [issue type]
+# The issue type only counts for a branch without a type. "feature" bumps MINOR.
 # Rules: docs/versioning.md
 set -euo pipefail
 
 latest="${1:-}"
 branch="$2"
 breaking="$3"
+issue_type="${4:-}"
+
+case "$branch" in
+  feature/* | fix/* | chore/* | docs/*) type="${branch%%/*}" ;;
+  *) type="$issue_type" ;;
+esac
 
 if [[ -z "$latest" ]]; then
   latest="v0.0.0"
@@ -21,7 +28,7 @@ patch="${BASH_REMATCH[3]}"
 
 if [[ "$breaking" == "breaking" && "$major" -gt 0 ]]; then
   bump="major"
-elif [[ "$breaking" == "breaking" || "$branch" == feature/* ]]; then
+elif [[ "$breaking" == "breaking" || "$type" == "feature" ]]; then
   # While MAJOR is 0, a breaking change bumps MINOR.
   bump="minor"
 else

@@ -25,6 +25,12 @@ check "breaking on 0.x bumps minor" v0.5.0 "$(next v0.4.2 fix/1-x breaking)"
 check "no tag yet, feature"        v0.1.0 "$(next "" feature/1-x not-breaking)"
 check "no tag yet, chore"          v0.0.1 "$(next "" chore/1-x not-breaking)"
 check "invalid tag fails"          error  "$(next 1.4 fix/1-x not-breaking)"
+check "no type, feature issue"     v1.5.0 "$(next v1.4.2 copilot/x not-breaking feature)"
+check "no type, other issue"       v1.4.3 "$(next v1.4.2 copilot/x not-breaking bug)"
+check "no type, no issue"          v1.4.3 "$(next v1.4.2 copilot/x not-breaking "")"
+check "no type, breaking"          v2.0.0 "$(next v1.4.2 copilot/x breaking feature)"
+check "branch type beats the issue" v1.4.3 "$(next v1.4.2 fix/1-x not-breaking feature)"
+check "feature branch, no issue"   v1.5.0 "$(next v1.4.2 feature/1-x not-breaking "")"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -119,6 +125,13 @@ done
 for name in $(grep -rhoP '(<!--|#) IF \K[a-z0-9.-]+' "$templates" | sort -u); do
   grep -q "\`$name\`" "$skill/SKILL.md" || check "block $name is in SKILL.md" yes no
 done
+
+# A repo for Claude only gets no text about Copilot.
+for file in "$templates"/*.md "$templates"/*.yml; do
+  check "Copilot only in its blocks in $(basename "$file")" "" \
+    "$(sed -E '/(<!--|#) IF copilot/,/(<!--|#) END copilot/d' "$file" | grep -i copilot || true)"
+done
+
 for file in "$templates"/*; do
   check "blocks are closed in $(basename "$file")" \
     "$(grep -oP '(<!--|#) IF \K[a-z0-9.-]+' "$file" | sort || true)" \
