@@ -24,13 +24,15 @@ Find out as much as possible before asking anything:
 - **Build and test:** the commands, how heavy they are, and which files a fresh worktree lacks because they aren't in git.
 - **Backlog:** where planned work lives now.
 - **Interview skills:** whether the plugin `mattpocock-skills` is installed (`claude plugin list`).
+- **Assistants:** whether the repo is used with GitHub Copilot: `.github/copilot-instructions.md`, `.github/instructions/`, `copilot/...` branches, or a setup that runs in Copilot right now.
 
-If `.claude/rules/git-workflow.md` already exists, continue with "Updating" below.
+If `.claude/rules/git-workflow.md` or `.github/instructions/git-workflow.instructions.md` already exists, continue with "Updating" below.
 
 ## 2. Ask
 
 Report where the repo's current rules contradict this workflow. Then ask about those conflicts and about anything the repo didn't answer, with a recommendation for each question:
 
+- **Assistants:** Claude, GitHub Copilot or both. Recommend Claude only, unless you found signs of Copilot. This file describes the setup for Claude. With Copilot, read [copilot.md](copilot.md) too before you go on.
 - **Optional parts:** worktree per agent, the code rules that fit the repo, gh guide. Recommend the first two, and the guide only if several people or machines work on the repo.
 - **An existing release system.** Version tags are a fixed part: every merged pull request gets at least a PATCH, from GitHub Actions and never from Claude. Two systems would fight over the tags, so show what would be removed and ask. If the user wants to keep the old one, stop here and install nothing.
 - **Interview skills.** Before Claude works on an existing issue, it goes into plan mode and interviews the user, with two skills from the plugin `mattpocock-skills`. If it is missing, recommend it, and install it only if the user agrees: `claude plugin install mattpocock-skills@claude-plugins-official`. The workflow also works without it.
@@ -125,6 +127,8 @@ Worktrees are outside the folder that a session starts in. Without this entry, C
 | Block | Keep when |
 |---|---|
 | `gh-guide`, `worktrees`, `code-rules` | the part was chosen |
+| `claude-only` | the repo is for Claude and not for Copilot |
+| `copilot` | the repo is for Copilot, alone or together with Claude; see [copilot.md](copilot.md) |
 | `unprotected` | the base branch has no protection on GitHub |
 | `extra-labels`, `glossary` | the project has them |
 | `worktree-setup` | a fresh worktree needs more than a checkout |
@@ -160,3 +164,5 @@ Commit, push and open the PR with the new template. Merging is the user's step. 
 ## Updating
 
 The repo already has the workflow. Compare its files with the current templates. Differences are either adaptations to the project, which stay, or improvements in the template, which you propose one by one with the reason. Install the approved ones through an issue and a PR, as the repo's rules say.
+
+If the repo is set up for only one assistant, also ask whether to add the other one. [copilot.md](copilot.md) says how.

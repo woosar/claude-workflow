@@ -10,7 +10,13 @@ The workflow reads the merged pull request's branch type and its labels:
 |---|---|---|
 | Has the `breaking` label | MAJOR (MINOR while on 0.x, see below) | `v1.4.2` → `v2.0.0` |
 | Branch `feature/...` | MINOR | `v1.4.2` → `v1.5.0` |
+<!-- IF copilot -->
+| No type prefix, such as `copilot/...`, and closes an issue with the `enhancement` label | MINOR | `v1.4.2` → `v1.5.0` |
+| Any other branch | PATCH | `v1.4.2` → `v1.4.3` |
+<!-- END copilot -->
+<!-- IF claude-only -->
 | Branch `fix/...`, `chore/...`, `docs/...`, or no type prefix | PATCH | `v1.4.2` → `v1.4.3` |
+<!-- END claude-only -->
 
 - The tag message is the PR title, and the Release notes are the PR body, so the pull request template does double duty as the changelog.
 <!-- IF versions-tag-only -->
@@ -19,6 +25,9 @@ The workflow reads the merged pull request's branch type and its labels:
 <!-- IF versions-stamped -->
 - Before tagging, the workflow writes the version into {{manifests}} and commits that to `{{base}}` as `Release vX.Y.Z`. The tag goes on that commit. Never change these versions by hand or on a branch.
 <!-- END versions-stamped -->
+<!-- IF copilot -->
+- The issue's label only counts when the branch has no type. If the workflow can't read it, the pull request is a PATCH.
+<!-- END copilot -->
 - The bump logic lives in `.github/scripts/next-version.sh`, which you can run locally:
 
   ```sh

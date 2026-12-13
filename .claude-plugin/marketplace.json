@@ -9,7 +9,7 @@
     {
       "name": "dev-workflow",
       "source": "./",
-      "description": "Claude takes every change in your GitHub repo from issue to pull request on its own, and GitHub Actions tags a version after each merge. With optional code rules for Rust, Python, Unity and Tauri."
+      "description": "Claude takes every change in your GitHub repo from issue to pull request on its own, and GitHub Actions tags a version after each merge. With optional code rules for Rust, Python, Unity and Tauri. Also works with GitHub Copilot."
     }
   ]
 }
