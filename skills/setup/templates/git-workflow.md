@@ -52,6 +52,30 @@ GitHub Issues are the backlog for both planned work and bugs.
 gh issue create --title "{{feature-title}}" --label enhancement --body-file <file>
 ```
 
+### Plan before you start
+
+Issues are often too vague to build from. When you are told to work on an existing issue ("address issue 12"), go into plan mode and interview the user until there is a plan, without being asked to and even if the issue looks simple. Skip this only if the user says so, or if you filed the issue in this conversation for a change you had already discussed.
+
+1. **Update the skills.** The interview uses the plugin `mattpocock-skills`. If it is installed, run this first, because plan mode allows no changes:
+
+   ```sh
+   claude plugin marketplace update claude-plugins-official
+   claude plugin update mattpocock-skills@claude-plugins-official
+   ```
+
+   A new version only loads after `/reload-plugins` or a restart. Tell the user about it, and carry on with the version that is loaded. Carry on too if the update fails.
+2. **Enter plan mode** with the `EnterPlanMode` tool, unless you are in it already. Stay in it until the plan is approved.
+3. **Read** the issue, its comments and the code it touches.
+4. **Interview the user** with the skills `grilling` and `domain-modeling`. Start both: together they are `grill-with-docs`, which only the user can start. If they are missing, do the same without them: ask in rounds, recommend an answer to each question, look up facts yourself, and go on until no decision is open. Mention once that `claude plugin install mattpocock-skills@claude-plugins-official` adds them.
+5. **Write the plan** from the answers: the decisions, the steps, the acceptance criteria, how to test it, and any glossary entries and decision records to write. If the issue leaves nothing open, go straight to this step.
+6. **Ask for approval** with the `ExitPlanMode` tool. The approval also confirms the result of the interview, so don't ask for that separately.
+7. **Implement it** as soon as it is approved. It is now a signed-off plan: carry it out up to the open PR without asking again. Don't post the plan on the issue.
+
+Glossary entries and decision records can't be written in plan mode. Collect them in the plan, and write them on the issue's branch after the approval, never on `{{base}}`.
+<!-- IF worktrees -->
+The main session does the planning before it starts an agent, because the agent can't ask the user. It gives the agent the full approved plan, because the agent can't see it otherwise.
+<!-- END worktrees -->
+
 ### Findings along the way
 
 While working on anything in this repo, with or without a plan, you will notice problems the task doesn't cover. Record them as issues instead of fixing them on the side or only mentioning them in chat.
@@ -112,7 +136,7 @@ Work on every issue in its own git worktree on a new branch. The main checkout s
 
 ## When to commit, push and open a PR
 
-A request for a change is a request for a pull request. Do every step up to the open PR without asking, and then give the user the link. They review and merge.
+A request for a change is a request for a pull request. For an existing issue, an approved plan comes first; see "Plan before you start" above. Apart from that, do every step up to the open PR without asking, and then give the user the link. They review and merge.
 
 - **A signed-off plan is fulfilled:** commit, push, write the plan review and open the PR.
 - **A request without a plan,** even a small one such as a typo: commit, push and open the PR once it's done and checked.
