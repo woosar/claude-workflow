@@ -3,6 +3,7 @@
 A plugin for [Claude Code](https://code.claude.com). Ask for a change, and Claude takes it from issue to pull request on its own. You review and merge, and GitHub Actions releases the next version.
 
 - **Issues** are the backlog. Problems found along the way become issues too.
+- **An interview before the work.** Issues are often vague, so Claude asks you about the open decisions before it starts on one, and records the answers on the issue.
 - **One branch per issue**, each in its own worktree with its own agent.
 - **Pull requests only.** Claude never pushes to your main branch and never merges.
 - **A version for every merge.** Each merged pull request gets the next `vX.Y.Z` and a GitHub Release. GitHub Actions does that, never Claude.
@@ -18,7 +19,13 @@ claude plugin marketplace add woosar/claude-workflow
 claude plugin install dev-workflow@woosar
 ```
 
-To update: `claude plugin marketplace update woosar`, then `claude plugin update dev-workflow@woosar`. You can also turn on auto-update for the marketplace in `/plugin`.
+The interview works best with [Matt Pocock's skills](https://github.com/mattpocock/skills), which are optional. Claude keeps them up to date once they are installed:
+
+```sh
+claude plugin install mattpocock-skills@claude-plugins-official
+```
+
+To update dev-workflow: `claude plugin marketplace update woosar`, then `claude plugin update dev-workflow@woosar`. You can also turn on auto-update for the marketplace in `/plugin`.
 
 ## Use
 

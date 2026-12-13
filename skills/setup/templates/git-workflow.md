@@ -52,6 +52,28 @@ GitHub Issues are the backlog for both planned work and bugs.
 gh issue create --title "{{feature-title}}" --label enhancement --body-file <file>
 ```
 
+### Interview before you start
+
+Issues are often too vague to build from. When you are told to work on an existing issue, interview the user about it first, without being asked to. Skip it only if the user says so, or if you filed the issue in this conversation for a change you had already discussed.
+
+1. **Update the skills.** The interview uses the plugin `mattpocock-skills`. If it is installed, run this first:
+
+   ```sh
+   claude plugin marketplace update claude-plugins-official
+   claude plugin update mattpocock-skills@claude-plugins-official
+   ```
+
+   A new version only loads after `/reload-plugins` or a restart. Tell the user about it, and carry on with the version that is loaded. Carry on too if the update fails.
+2. **Read** the issue, its comments and the code it touches.
+3. **Interview the user** with the skills `grilling` and `domain-modeling`. Start both: together they are `grill-with-docs`, which only the user can start. If they are missing, do the same without them: ask in rounds, recommend an answer to each question, look up facts yourself, and go on until no decision is open. Mention once that `claude plugin install mattpocock-skills@claude-plugins-official` adds them.
+4. **Let the user confirm** the result. If the issue leaves nothing open, say how you understand it and ask only for that confirmation.
+5. **Record it** in a comment on the issue: the decisions, and the acceptance criteria that changed. It now counts as a signed-off plan, so carry on to the open PR without asking.
+
+Glossary entries and decision records from the interview belong on the issue's branch, never on `{{base}}`. Create the branch before you write the first one.
+<!-- IF worktrees -->
+The main session holds the interview before it starts an agent, because the agent can't ask the user. It writes those files in the issue's worktree and commits them before the agent starts.
+<!-- END worktrees -->
+
 ### Findings along the way
 
 While working on anything in this repo, with or without a plan, you will notice problems the task doesn't cover. Record them as issues instead of fixing them on the side or only mentioning them in chat.
@@ -112,7 +134,7 @@ Work on every issue in its own git worktree on a new branch. The main checkout s
 
 ## When to commit, push and open a PR
 
-A request for a change is a request for a pull request. Do every step up to the open PR without asking, and then give the user the link. They review and merge.
+A request for a change is a request for a pull request. For an existing issue, the interview comes first; see "Interview before you start" above. Apart from that, do every step up to the open PR without asking, and then give the user the link. They review and merge.
 
 - **A signed-off plan is fulfilled:** commit, push, write the plan review and open the PR.
 - **A request without a plan,** even a small one such as a typo: commit, push and open the PR once it's done and checked.
@@ -121,7 +143,7 @@ A request for a change is a request for a pull request. Do every step up to the 
 
 ## Plan review
 
-When a signed-off plan has been carried out, review how it went before you open the PR, and put the result in the PR body under **Plan review**. Compare against the plan and the issue's acceptance criteria, not your memory of them, and check claims against the diff and the test output. PRs without a signed-off plan don't get this section.
+When a signed-off plan has been carried out, review how it went before you open the PR, and put the result in the PR body under **Plan review**. Compare against the plan and the issue's acceptance criteria, including the comment from the interview, not your memory of them, and check claims against the diff and the test output. PRs without a signed-off plan don't get this section.
 
 - **Result vs. plan:** each step or acceptance criterion as done, changed or skipped, with the reason for anything not done as planned.
 - **What went wrong:** wrong assumptions, rework and surprises, and what the plan should have known up front. If nothing did, say so in one line.
