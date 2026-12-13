@@ -45,17 +45,24 @@ Everything else goes where `SKILL.md` says. Keep the blocks `copilot`, and delet
 ## Claude and Copilot
 
 - Keep Claude's steps in the workflow as they are, together with the section "In GitHub Copilot". Where `docs/versioning.md` says that Claude never tags, name both.
-- Claude gets a pointer in `.claude/rules/` for each rule file, with the same name as in a Claude-only repo. A pointer for code rules has the `paths` from the template, the one for the workflow has no frontmatter. The body is one line:
+- Claude gets a pointer in `.claude/rules/` for each rule file, with the same name as in a Claude-only repo.
+  - **Workflow:** no frontmatter, and an import as the only line, so it loads in every session:
 
-  ```markdown
-  ---
-  paths:
-    - "**/*.rs"
-    - "**/Cargo.toml"
-  ---
+    ```markdown
+    @../../.github/instructions/git-workflow.instructions.md
+    ```
 
-  @../../.github/instructions/rust.instructions.md
-  ```
+  - **Code rules:** the `paths` from the template and one sentence. Don't use an import here: Claude loads imported files right away and ignores `paths`, so every code rule would be in every session.
+
+    ```markdown
+    ---
+    paths:
+      - "**/*.rs"
+      - "**/Cargo.toml"
+    ---
+
+    Read `.github/instructions/rust.instructions.md` before you write or review code in these files, and follow it.
+    ```
 
 - `CLAUDE.md` and `.claude/settings.json` are set up as in a Claude-only repo.
 
