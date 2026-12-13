@@ -8,7 +8,7 @@ A plugin for [Claude Code](https://code.claude.com). Ask for a change, and Claud
 - **Pull requests only.** Claude never pushes to your main branch and never merges.
 - **A version for every merge.** Each merged pull request gets the next `vX.Y.Z` and a GitHub Release. GitHub Actions does that, never Claude.
 - **Plan reviews:** every PR that carries out a plan says what went differently and why.
-- **Code rules** for Rust, C# in Unity and Tauri, if you want them.
+- **Code rules** for Rust, Python, C# in Unity and Tauri, if you want them.
 
 ## Install
 
@@ -46,7 +46,7 @@ If your repo already has a release tool such as semantic-release, the setup asks
 | File | Purpose |
 |---|---|
 | `.claude/rules/git-workflow.md` | the workflow, loaded in every session |
-| `.claude/rules/rust.md`, `csharp-unity.md`, `tauri.md` | code rules, loaded only for matching files (optional) |
+| `.claude/rules/rust.md`, `python.md`, `csharp-unity.md`, `tauri.md` | code rules, loaded only for matching files (optional) |
 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | templates |
 | `.github/workflows/tag-on-merge.yml`, `.github/scripts/`, `docs/versioning.md` | a version for every merge |
 | `.claude/settings.json` | lets Claude write in the folder with the worktrees |
