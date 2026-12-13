@@ -69,11 +69,11 @@ Issues are often too vague to build from. When you are told to work on an existi
 4. **Interview the user** with the skills `grilling` and `domain-modeling`. Start both: together they are `grill-with-docs`, which only the user can start. If they are missing, do the same without them: ask in rounds, recommend an answer to each question, look up facts yourself, and go on until no decision is open. Mention once that `claude plugin install mattpocock-skills@claude-plugins-official` adds them.
 5. **Write the plan** from the answers: the decisions, the steps, the acceptance criteria, how to test it, and any glossary entries and decision records to write. If the issue leaves nothing open, go straight to this step.
 6. **Ask for approval** with the `ExitPlanMode` tool. The approval also confirms the result of the interview, so don't ask for that separately.
-7. **Record the approved plan** in a comment on the issue. It is now a signed-off plan: carry it out up to the open PR without asking.
+7. **Implement it** as soon as it is approved. It is now a signed-off plan: carry it out up to the open PR without asking again. Don't post the plan on the issue.
 
 Glossary entries and decision records can't be written in plan mode. Collect them in the plan, and write them on the issue's branch after the approval, never on `{{base}}`.
 <!-- IF worktrees -->
-The main session does the planning before it starts an agent, because the agent can't ask the user. It gives the agent the approved plan.
+The main session does the planning before it starts an agent, because the agent can't ask the user. It gives the agent the full approved plan, because the agent can't see it otherwise.
 <!-- END worktrees -->
 
 ### Findings along the way
@@ -145,7 +145,7 @@ A request for a change is a request for a pull request. For an existing issue, a
 
 ## Plan review
 
-When a signed-off plan has been carried out, review how it went before you open the PR, and put the result in the PR body under **Plan review**. Compare against the plan and the issue's acceptance criteria, including the plan in the issue's comments, not your memory of them, and check claims against the diff and the test output. PRs without a signed-off plan don't get this section.
+When a signed-off plan has been carried out, review how it went before you open the PR, and put the result in the PR body under **Plan review**. Compare against the plan and the issue's acceptance criteria, not your memory of them, and check claims against the diff and the test output. PRs without a signed-off plan don't get this section.
 
 - **Result vs. plan:** each step or acceptance criterion as done, changed or skipped, with the reason for anything not done as planned.
 - **What went wrong:** wrong assumptions, rework and surprises, and what the plan should have known up front. If nothing did, say so in one line.
