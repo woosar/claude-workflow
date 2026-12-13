@@ -1,7 +1,7 @@
 {
   "name": "dev-workflow",
   "version": "0.2.0",
-  "description": "Claude takes every change in your GitHub repo from issue to pull request on its own, and GitHub Actions tags a version after each merge. With optional code rules for Rust, Unity and Tauri.",
+  "description": "Claude takes every change in your GitHub repo from issue to pull request on its own, and GitHub Actions tags a version after each merge. With optional code rules for Rust, Python, Unity and Tauri.",
   "author": {
     "name": "woosar",
     "url": "https://github.com/woosar"

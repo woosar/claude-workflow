@@ -66,7 +66,7 @@ Work on `chore/<issue>-dev-workflow`, in a worktree if that part was chosen. If 
 | `tag-on-merge.yml` | `.github/workflows/` | always |
 | `next-version.sh` | `.github/scripts/` | always |
 | `stamp-version-cargo.sh` | `.github/scripts/stamp-version.sh` | version in `Cargo.toml` |
-| `rust.md`, `csharp-unity.md`, `tauri.md` | `.claude/rules/` | code rules, see below |
+| `rust.md`, `python.md`, `csharp-unity.md`, `tauri.md` | `.claude/rules/` | code rules, see below |
 
 - **Placeholders** look like `{{base}}`. Replace every one. `${{ … }}` in the workflow is GitHub's own syntax and stays.
 - **Optional blocks** run from `IF <name>` to `END <name>`. Keep the content of those that apply and delete the others. Always delete the marker lines.
@@ -94,6 +94,7 @@ Worktrees are outside the folder that a session starts in. Without this entry, C
 | Template | Fits |
 |---|---|
 | `rust.md` | a repo with a `Cargo.toml` |
+| `python.md` | a repo with maintained Python code (`pyproject.toml`, `setup.py`, `requirements*.txt` or several modules), not one with only a stray script |
 | `csharp-unity.md` | a Unity project (`ProjectSettings/ProjectVersion.txt`), not other C# |
 | `tauri.md` | a Tauri app (`tauri.conf.json`) with a TypeScript frontend |
 
