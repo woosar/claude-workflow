@@ -30,16 +30,30 @@ For GitHub Copilot, see [below](#github-copilot).
 
 ## Update
 
-Update the plugin, then restart Claude Code. The commands only work if the plugin is installed. If it isn't, start with [Install](#install).
+In a repo that is set up, run:
+
+```text
+/dev-workflow:update
+```
+
+It updates the plugin, shows you in one list what is new for this repo, asks once and opens a pull request. You can leave out single items, and what your project changed or dropped stays that way. No restart is needed. Run it in each repo, because each one has its own copy of the workflow.
+
+If the command doesn't exist yet, your plugin is older than it. Run the two commands below and restart Claude Code once.
+
+Claude also offers the update when a repo's copy is older than the plugin. A patch release alone causes no offer, and nothing in the repo changes unless you accept.
+
+### Only the plugin
+
+These commands work in a terminal, from any folder. They update the plugin on your computer and never change a repo. The plugin has to be [installed](#install) already.
 
 ```sh
 claude plugin marketplace update woosar
 claude plugin update dev-workflow@woosar
 ```
 
-Or let Claude Code do it: say yes when the setup offers auto-update, or turn it on in `/plugin` > Marketplaces > woosar. New versions then arrive in the background shortly after a session starts, and load after `/reload-plugins` or a restart.
+Then run `/reload-plugins` or restart Claude Code.
 
-This alone doesn't change repos that are already set up, because each one has its own copy of the workflow. If that copy is older than the plugin, Claude offers to update it. A patch release alone causes no offer, and nothing in the repo changes unless you accept. You can also run `/dev-workflow:setup` again there yourself.
+Or let Claude Code do it: say yes when the setup offers auto-update, or turn it on in `/plugin` > Marketplaces > woosar. New versions then arrive in the background shortly after a session starts, and load after `/reload-plugins` or a restart.
 
 ## Use
 
@@ -96,7 +110,7 @@ copilot plugin install dev-workflow@woosar
 
 VS Code finds plugins that were installed with Copilot CLI. To install it there directly, run **Chat: Install Plugin from Source** and enter `https://github.com/woosar/claude-workflow`.
 
-Then run the setup in your repo. Copilot doesn't offer it by itself. In VS Code, type `/dev-workflow:setup`. In Copilot CLI, ask it to "set up the dev workflow in this repo", or look for the skill `setup` under `/skills`.
+Then run the setup in your repo. Copilot doesn't offer it by itself. In VS Code, type `/dev-workflow:setup`. In Copilot CLI, ask it to "set up the dev workflow in this repo", or look for the skill `setup` under `/skills`. To update a repo later, use `/dev-workflow:update` in the same way, or ask to "update the dev workflow in this repo".
 
 | | Run the setup | Follow the workflow in a repo that is set up |
 |---|---|---|
@@ -117,7 +131,7 @@ If you want to edit the skill yourself, copy it with [skills.sh](https://skills.
 npx skills@latest add woosar/claude-workflow
 ```
 
-Then run `/setup` in your repo. Claude doesn't offer it by itself this way. Use either the copy or the plugin, or you get the skill twice.
+Take both skills, `setup` and `update`. Then run `/setup` in your repo. Claude doesn't offer it by itself this way. Use either the copy or the plugin, or you get the skill twice.
 
 ## License
 

@@ -60,7 +60,7 @@ The dev-workflow plugin is installed, and $owner/$name is set up for it, but the
 
 The user wants to be offered this update once per repo and minor version of the plugin. The offer belongs at the end of the first reply, after whatever they asked for, as one short question. This is the only session that gets this note for this version, so nothing has to be recorded.
 
-If they accept, the skill dev-workflow:setup does the update. Nothing in the repo changes unless they accept. If they decline, they can still run /dev-workflow:setup later.
+If they accept, the skill dev-workflow:update does the update. Nothing in the repo changes unless they accept. If they decline, they can still run /dev-workflow:update later.
 TEXT
   exit 0
 fi

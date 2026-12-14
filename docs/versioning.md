@@ -41,7 +41,7 @@ If a migration or a fallback keeps the old state or usage working, it isn't brea
 The plugin can do something new, and everything that worked before still works.
 
 - A new optional part, a new set of code rules or a new question during setup.
-- A template improvement that repos can adopt by running the setup again, but don't have to.
+- A template improvement that repos can adopt by running the update, but don't have to.
 
 ### PATCH: everything else (`fix/`, `chore/`, `docs/`)
 

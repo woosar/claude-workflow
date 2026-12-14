@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Install the dev workflow (issues, branches, worktrees, pull requests, automatic version tags, code rules) in a GitHub repo, or update a repo that already has it. Use only when the user asks for this setup or accepts the offer to set it up or update it.
+description: Install the dev workflow (issues, branches, worktrees, pull requests, automatic version tags, code rules) in a GitHub repo, or update a repo that already has it. Use only when the user asks for this setup or accepts the offer to set it up.
 ---
 
 # Set up the dev workflow
@@ -207,6 +207,8 @@ It is the user's own choice, so it never goes into the repo's `.claude/settings.
 Commit, push and open the PR with the new template. Merging is the user's step. Tell them that the merge should create the first version tag, and what is left to do afterwards, such as turning off a replaced hook in their clone. Never create the tag yourself if it doesn't appear: look at the workflow run instead.
 
 ## Updating
+
+`/dev-workflow:update` is the short way: it updates the plugin too and asks for approval only once. Running this setup again keeps working.
 
 The repo already has the workflow. `git ls-files` shows whether its files are shared, and `git check-ignore` whether they are ignored. Keep it that way, but mention that it can be switched. If the user wants that, follow "Switching" in [ignored.md](ignored.md).
 
