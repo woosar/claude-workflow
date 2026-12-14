@@ -35,6 +35,27 @@ This file and the other rules from the same setup are only on this computer, and
 - Never rename a branch, locally or on the remote. Older branches that don't follow the naming scheme keep their names.
 - Force-pushing is allowed on your own issue's branch, never on `{{base}}`.
 
+## Before you start
+
+Before you read code, plan or create a branch, check that the local `{{base}}` matches GitHub. Otherwise you plan against old code and may follow outdated rules.
+
+```sh
+git fetch origin
+git rev-list --left-right --count {{base}}...origin/{{base}}
+```
+
+The first number counts commits that are only local, the second commits that are only on GitHub.
+
+- **`0 0`:** up to date, carry on.
+- **Only behind** (`0` and a number): fast-forward it. If `{{base}}` is checked out, run `git merge --ff-only origin/{{base}}`. If another branch is checked out, run `git fetch origin {{base}}:{{base}}`. If this file or another rule changed with it, read it again.
+- **Local commits** (the first number isn't `0`): show them to the user with `git log --oneline origin/{{base}}..{{base}}` and ask what to do. Never push, reset or rebase them on your own.
+- **Git refuses because of uncommitted changes:** leave them alone and tell the user. Never stash or discard them. Read the current code from `origin/{{base}}` instead, for example with `git show origin/{{base}}:<file>`.
+- **The fetch fails:** tell the user that you couldn't check. The numbers are then from the last fetch, so don't claim that `{{base}}` is up to date.
+<!-- IF worktrees -->
+
+With worktrees, `{{base}}` is usually checked out in the main checkout, so the merge has to run there. The main session does this check before it starts an agent, and the agent doesn't repeat it.
+<!-- END worktrees -->
+
 ## Issues
 
 GitHub Issues are the backlog for both planned work and bugs.
@@ -72,7 +93,9 @@ gh issue create --title "{{feature-title}}" --label enhancement --body-file <fil
 
 Issues are often too vague to build from. When you are told to work on an existing issue ("address issue 12"), go into plan mode and interview the user until there is a plan, without being asked to and even if the issue looks simple. Skip this only if the user says so, or if you filed the issue in this conversation for a change you had already discussed.
 
-1. **Update the skills.** The interview uses the plugin `mattpocock-skills`. If it is installed, run this first, because plan mode allows no changes:
+Do the check in "Before you start" above first, because plan mode allows no changes. Then:
+
+1. **Update the skills.** The interview uses the plugin `mattpocock-skills`. If it is installed, run this before plan mode too:
 
    ```sh
    claude plugin marketplace update claude-plugins-official
@@ -136,7 +159,7 @@ Name new branches `<type>/<issue>-<kebab-case-summary>`:
 - `chore/<n>-...`: tooling, settings, generated files, dependencies
 - `docs/<n>-...`: documentation only
 
-Branch from an up-to-date `{{base}}`. One branch per issue.
+Branch from `{{base}}` once it is up to date; see "Before you start" above. One branch per issue.
 
 <!-- IF worktrees -->
 ### Worktrees
@@ -236,7 +259,7 @@ gh pr create --base {{base}} --title "{{feature-title}}" --body-file <file>
 
 If you are Copilot working on GitHub instead of on the user's computer, these points replace the rules above:
 
-- **Branch:** stay on the `copilot/...` branch you were given. Don't create or rename a branch, and don't create a worktree.
+- **Branch:** stay on the `copilot/...` branch you were given. Don't create or rename a branch, and don't create a worktree. Skip the check in "Before you start": your branch already comes from GitHub.
 - **No interview and no approval:** nobody is there to answer. Where the issue leaves a decision open, pick the most sensible option and build it. List every such decision under **Assumptions** in the PR body, with the reason, so the user can object in the review.
 - **Always write `Closes #N`.** Your branch name doesn't say what kind of change it is, so the version comes from the label of that issue: `enhancement` is a feature, everything else a patch.
 - **Findings:** if you can't create an issue, list the finding in the PR body.
