@@ -85,14 +85,18 @@ check "stamps only the plugin version" "" "$(diff "$work/plugin.expected" "$work
 check "invalid plugin version fails" error "$(cd "$work/plugin" && bash "$stamp" 9.8 2>/dev/null || echo error)"
 check "next-version.sh matches its template" "" "$(diff "$templates/next-version.sh" .github/scripts/next-version.sh || true)"
 
-# The hook that offers the setup
+# The hook that offers the setup and updates
 hook="$PWD/hooks/offer-setup.sh"
 data="$work/plugin data"
 unset CLAUDE_CODE_SESSION_ATTENDED
-offer() { # <folder>: prints offer, silent or the exit code
+offer() { # <folder>: prints offer, update, silent or the exit code
   local out
   out="$(cd "$1" && CLAUDE_PLUGIN_DATA="$data" bash "$hook" 2>&1)" || { echo "exit $?"; return; }
-  [[ "$out" == *"dev-workflow:setup"* ]] && echo offer || echo "silent$out"
+  case "$out" in
+    *"dev-workflow:setup does the setup"*) echo offer ;;
+    *"dev-workflow:setup does the update"*) echo update ;;
+    *) echo "silent$out" ;;
+  esac
 }
 new_repo() { # <folder> <remote url or empty>
   git init -q "$work/$1"
@@ -104,10 +108,6 @@ new_repo no-remote ""
 check "no remote, no offer" silent "$(offer "$work/no-remote")"
 new_repo gitlab https://gitlab.com/a/b.git
 check "not on GitHub, no offer" silent "$(offer "$work/gitlab")"
-new_repo set-up https://github.com/a/set-up.git
-mkdir -p "$work/set-up/.claude/rules"
-touch "$work/set-up/.claude/rules/git-workflow.md"
-check "already set up, no offer" silent "$(offer "$work/set-up")"
 new_repo https https://github.com/a/b.c.git
 check "offers with an https remote" offer "$(offer "$work/https")"
 check "offers only once" silent "$(offer "$work/https")"
@@ -118,6 +118,87 @@ check "nobody there, no offer" silent "$(CLAUDE_CODE_SESSION_ATTENDED=0 offer "$
 check "offers with an ssh remote" offer "$(offer "$work/ssh-new")"
 new_repo no-data https://github.com/a/no-data
 check "no data folder, no offer" "" "$(cd "$work/no-data" && env -u CLAUDE_PLUGIN_DATA bash "$hook")"
+
+# The same hook in repos that are set up, with a plugin of a chosen version
+rules=".claude/rules/git-workflow.md"
+instructions=".github/instructions/git-workflow.instructions.md"
+export CLAUDE_PLUGIN_ROOT="$work/fake plugin"
+mkdir -p "$CLAUDE_PLUGIN_ROOT/.claude-plugin"
+plugin_version() { # <version>
+  sed -E 's/^(  "version": )"[^"]*"/\1"'"$1"'"/' .claude-plugin/plugin.json > "$CLAUDE_PLUGIN_ROOT/.claude-plugin/plugin.json"
+}
+copy() { # <folder> <file> <version or empty>: the template with this version, or without the line
+  mkdir -p "$(dirname "$work/$1/$2")"
+  if [[ -n "$3" ]]; then
+    sed "s/{{plugin-version}}/$3/" "$templates/git-workflow.md" > "$work/$1/$2"
+  else
+    sed '/{{plugin-version}}/d' "$templates/git-workflow.md" > "$work/$1/$2"
+  fi
+}
+set_up() { # <folder> <version or empty>
+  new_repo "$1" "https://github.com/a/$1.git"
+  copy "$1" "$rules" "$2"
+}
+on_github() { # <folder>: commits everything and makes it the default branch on origin
+  git -C "$work/$1" -c core.safecrlf=false add -A
+  git -C "$work/$1" -c user.name=t -c user.email=t -c commit.gpgsign=false commit -qm x
+  git -C "$work/$1" update-ref refs/remotes/origin/main HEAD
+  git -C "$work/$1" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
+}
+plugin_version 0.10.2
+set_up no-version ""
+check "nobody there, no update" silent "$(CLAUDE_CODE_SESSION_ATTENDED=0 offer "$work/no-version")"
+check "no version, offers an update" update "$(offer "$work/no-version")"
+check "offers the update only once" silent "$(offer "$work/no-version")"
+set_up older 0.9.7
+check "0.9 is older than 0.10" update "$(offer "$work/older")"
+set_up older-patch 0.10.1
+check "only a patch older, no update" silent "$(offer "$work/older-patch")"
+set_up current 0.10.2
+check "current copy, no update" silent "$(offer "$work/current")"
+set_up newer 0.11.0
+check "newer copy, no update" silent "$(offer "$work/newer")"
+set_up major 1.0.0
+check "newer major, no update" silent "$(offer "$work/major")"
+
+set_up old-checkout 0.10.0
+on_github old-checkout
+copy old-checkout "$rules" 0.9.0
+check "current on GitHub, no update" silent "$(offer "$work/old-checkout")"
+rm "$work/old-checkout/$rules"
+check "current and only on GitHub, no offer" silent "$(offer "$work/old-checkout")"
+set_up only-github 0.9.0
+on_github only-github
+rm "$work/only-github/$rules"
+check "older and only on GitHub, offers an update" update "$(offer "$work/only-github")"
+set_up old-github 0.9.0
+on_github old-github
+copy old-github "$rules" 0.10.0
+check "current in the checkout, no update" silent "$(offer "$work/old-github")"
+
+new_repo both https://github.com/a/both.git
+mkdir -p "$work/both/.claude/rules"
+echo "@../../$instructions" > "$work/both/$rules"
+copy both "$instructions" 0.10.0
+check "pointer to a current copy, no update" silent "$(offer "$work/both")"
+copy both "$instructions" 0.9.0
+check "pointer to an older copy, offers an update" update "$(offer "$work/both")"
+new_repo copilot https://github.com/a/copilot.git
+copy copilot "$instructions" 0.9.0
+check "only for Copilot, offers the setup" offer "$(offer "$work/copilot")"
+
+plugin_version 0.10.3
+check "next patch, no second offer" silent "$(offer "$work/older")"
+plugin_version 0.11.0
+check "next minor, offers again" update "$(offer "$work/older")"
+set_up unreadable 0.9.0
+plugin_version unknown
+check "unreadable plugin version, no update" silent "$(offer "$work/unreadable")"
+rm "$CLAUDE_PLUGIN_ROOT/.claude-plugin/plugin.json"
+check "no plugin.json, no update" silent "$(offer "$work/unreadable")"
+unset CLAUDE_PLUGIN_ROOT
+set_up no-root ""
+check "finds plugin.json without CLAUDE_PLUGIN_ROOT" update "$(offer "$work/no-root")"
 
 for name in $(grep -rhoP '(?<!\$)\{\{\K[a-z0-9.-]+' "$templates" | sort -u); do
   grep -q "\`$name\`" "$skill/SKILL.md" || check "placeholder $name is in SKILL.md" yes no

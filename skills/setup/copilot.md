@@ -13,7 +13,7 @@ Copilot reads `.github/instructions/*.instructions.md`, and not `.claude/rules/`
 
 Everything else goes where `SKILL.md` says. Keep the blocks `copilot`, and delete the blocks `claude-only`.
 
-- **Frontmatter:** Copilot uses `applyTo`, one string with comma-separated globs, instead of `paths`. Write a pattern with braces as separate patterns. The workflow has no frontmatter in the template and gets `applyTo: "**"`.
+- **Frontmatter:** Copilot uses `applyTo`, one string with comma-separated globs, instead of `paths`. Write a pattern with braces as separate patterns. The workflow has no frontmatter in the template and gets `applyTo: "**"`. The frontmatter comes first in the file, above the title and the line with the plugin version.
 
   ```yaml
   ---

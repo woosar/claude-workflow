@@ -1,5 +1,5 @@
 {
-  "description": "Offers the dev workflow setup once in GitHub repos that don't have it yet",
+  "description": "Offers the dev workflow setup once in GitHub repos that don't have it yet, and an update once per minor version where the repo's copy is older than the plugin",
   "hooks": {
     "SessionStart": [
       {

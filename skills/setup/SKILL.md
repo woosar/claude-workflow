@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Install the dev workflow (issues, branches, worktrees, pull requests, automatic version tags, code rules) in a GitHub repo, or update a repo that already has it. Use only when the user asks for this setup or accepts the offer to set it up.
+description: Install the dev workflow (issues, branches, worktrees, pull requests, automatic version tags, code rules) in a GitHub repo, or update a repo that already has it. Use only when the user asks for this setup or accepts the offer to set it up or update it.
 ---
 
 # Set up the dev workflow
@@ -151,6 +151,7 @@ It is the user's own choice, so it never goes into the repo's `.claude/settings.
 
 | Placeholder | Meaning |
 |---|---|
+| `plugin-version` | `version` in `../../.claude-plugin/plugin.json`, seen from this file. It tells the plugin later whether the copy is outdated. If that file doesn't exist, delete the whole line |
 | `base`, `repo`, `repo-dir` | base branch, `owner/name`, folder name of the main checkout |
 | `feature-title`, `feature-branch`, `fix-branch`, `fix-dir` | invented but realistic examples, such as `Export reports as CSV`, `feature/12-csv-export`, `fix/13-empty-report`, `13-empty-report` |
 | `commit-example` | an example commit message from this project with two bullets |
@@ -210,6 +211,10 @@ Commit, push and open the PR with the new template. Merging is the user's step. 
 The repo already has the workflow. `git ls-files` shows whether its files are shared, and `git check-ignore` whether they are ignored. Keep it that way, but mention that it can be switched. If the user wants that, follow "Switching" in [ignored.md](ignored.md).
 
 Compare its files with the current templates. Differences are either adaptations to the project, which stay, or improvements in the template, which you propose with the reason, each as its own question. Install the approved ones through an issue and a PR, as the repo's rules say. If the files are ignored, change them directly instead.
+
+The line `<!-- dev-workflow <version> -->` near the top of the installed workflow says which version of the plugin it was made from. If it is missing, the copy is older than that line. If the version is newer than this plugin, stop and ask the user to update the plugin first.
+
+Every update sets that line to the current version, or adds it, even if the user declines improvements. It isn't a question of its own. The placeholder `plugin-version` above says where the version comes from.
 
 If the repo is set up for only one assistant, also ask whether to add the other one. [copilot.md](copilot.md) says how.
 

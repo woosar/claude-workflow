@@ -1,4 +1,5 @@
 # Git and GitHub Workflow
+<!-- dev-workflow {{plugin-version}} -->
 
 How work moves from an idea to `{{base}}` in this repo: issues, branches, commits, pushes and pull requests. Use `gh` for every GitHub operation.
 <!-- IF gh-guide -->
