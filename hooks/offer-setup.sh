@@ -13,6 +13,8 @@ instructions=".github/instructions/git-workflow.instructions.md"
 # Git Bash on Windows would take origin/HEAD:.claude/... for a list of paths and
 # rewrite it.
 export MSYS_NO_PATHCONV=1
+# In a partial clone, git would download a file that is missing.
+export GIT_NO_LAZY_FETCH=1
 
 minor() { # <text> <what comes before the version>: MAJOR.MINOR as one number
   [[ "$1" =~ $2([0-9]+)\.([0-9]+)\. ]] || return
