@@ -37,7 +37,7 @@ claude plugin marketplace update woosar
 claude plugin update dev-workflow@woosar
 ```
 
-You can also turn on auto-update for the marketplace in `/plugin`.
+Or let Claude Code do it: say yes when the setup offers auto-update, or turn it on in `/plugin` > Marketplaces > woosar. New versions then arrive in the background shortly after a session starts, and load after `/reload-plugins` or a restart.
 
 This doesn't change repos that are already set up. To pull in the improvements there, run `/dev-workflow:setup` again in each repo.
 
