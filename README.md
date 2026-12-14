@@ -12,7 +12,7 @@ A plugin for [Claude Code](https://code.claude.com). Ask for a change, and Claud
 
 ## Install
 
-You need a repo on GitHub that you are an admin of (write access is enough if you keep the workflow to yourself), and the [GitHub CLI](https://cli.github.com), logged in.
+You need the [GitHub CLI](https://cli.github.com), logged in. The setup checks that first and helps you if something is missing. If your project is on GitHub already, you have to be an admin of the repo, or have write access if you keep the workflow to yourself. If it isn't, the setup [creates the repo](#projects-that-arent-on-github-yet).
 
 ```sh
 claude plugin marketplace add woosar/claude-workflow
@@ -43,7 +43,7 @@ This doesn't change repos that are already set up. To pull in the improvements t
 ## Use
 
 1. **Start Claude Code in your repo.** If the workflow isn't set up there yet, Claude offers to do it. You can also run `/dev-workflow:setup` yourself.
-2. **Set it up, once per repo.** Claude looks at the repo, asks whether to share the workflow or [keep it to yourself](#share-it-or-keep-it-to-yourself) and about conflicts with your current rules, shows you a plan and opens a pull request. Merge it.
+2. **Set it up, once per repo.** Claude first makes sure that the project is on GitHub. Then it looks at the repo, asks whether to share the workflow or [keep it to yourself](#share-it-or-keep-it-to-yourself) and about conflicts with your current rules, shows you a plan and opens a pull request. Merge it.
 3. **Just ask for changes.** From then on the rules load in every session, also for teammates who don't have the plugin if you share the workflow.
 
 How often Claude stops to ask for permission, for example before it runs `git` or `gh`, depends on your [permission settings](https://code.claude.com/docs/en/permissions). The plugin doesn't change them, apart from access to the worktree folder.
@@ -51,6 +51,10 @@ How often Claude stops to ask for permission, for example before it runs `git` o
 Claude offers the setup once per repo and then doesn't ask there again, whatever you answer. That is only remembered on your computer, in `~/.claude/plugins/data/`.
 
 If your repo already has a release tool such as semantic-release, the setup asks before replacing it. If you want to keep it, you can only keep the workflow to yourself.
+
+## Projects that aren't on GitHub yet
+
+Run `/dev-workflow:setup` there yourself, because Claude only offers the setup in repos on GitHub. It works with or without a git repo. Claude asks you for the name, who can see the repo (private is recommended) and a description. It also looks for secrets and files that shouldn't be uploaded, in the history too. Nothing is created or pushed before you say yes.
 
 ## Share it or keep it to yourself
 

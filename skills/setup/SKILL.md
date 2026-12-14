@@ -11,12 +11,26 @@ The user decides whether the copy is **shared** or **ignored**. Shared means tha
 
 The templates are in [templates/](templates/) next to this file. [templates/git-workflow.md](templates/git-workflow.md) is the workflow itself. Read it first.
 
-## 1. Inspect
+## 1. Get the project on GitHub
 
-Find out as much as possible before asking anything:
+This comes before everything else, also before any other question. The rest of the setup works with the repo on GitHub.
 
-- **GitHub:** `gh auth status`, then `gh repo view --json nameWithOwner,visibility,defaultBranchRef,hasIssuesEnabled`, the merge settings (`gh api repos/<repo>`), labels, open issues and pull requests, the user's permission (`gh repo view --json viewerPermission`) and whether Actions is enabled (`gh api repos/<repo>/actions/permissions`).
-- **Stop and say what is missing** if there is no GitHub remote, `gh` isn't logged in, the user can't push to the repo, or a pull request with this setup is already open.
+1. **`gh` is installed and logged in.** Check with `gh auth status`. If it isn't, help the user fix it, then carry on here:
+   - **Missing:** [templates/setup-gh.md](templates/setup-gh.md) has the install command for each system. Offer to run it. The new `gh` may only be found after a restart of the terminal and of this session.
+   - **Not logged in:** ask the user to run `gh auth login` in their own terminal, because it needs their browser. Never ask for a token in chat.
+2. **The repo is on GitHub.** Check with `git status` and `git remote -v`:
+   - **No git repo or no remote:** offer to create the repo, and follow [new-repo.md](new-repo.md). It has its own confirmation and doesn't wait for the plan in step 4.
+   - **A GitHub remote, but nothing pushed yet:** check what would be uploaded, as [new-repo.md](new-repo.md) describes, and ask before you push the base branch.
+   - **A GitHub remote with another name than `origin`:** use that one and don't create another. Write its name instead of `origin` in the commands of the installed workflow. If there are several, ask which one.
+
+Stop only if the user doesn't want to log in or doesn't want a repo on GitHub, or if the only remotes are on another host. Say why the setup can't go on.
+
+## 2. Inspect
+
+Find out as much as possible before asking anything else:
+
+- **GitHub:** `gh repo view --json nameWithOwner,visibility,defaultBranchRef,hasIssuesEnabled`, the merge settings (`gh api repos/<repo>`), labels, open issues and pull requests, the user's permission (`gh repo view --json viewerPermission`) and whether Actions is enabled (`gh api repos/<repo>/actions/permissions`).
+- **Stop and say what is missing** if the user can't push to the repo, or a pull request with this setup is already open.
 - **What sharing needs:** the user must be an admin of the repo, because of the merge settings, and Actions must be enabled, because of the version tags. If they aren't an admin, the workflow can only be ignored. If Actions is disabled, ask them to enable it once they choose to share.
 - **Base branch:** the branch that work is merged into. Usually the default branch, but check what `CLAUDE.md` and the recent history say.
 - **Branch protection:** `gh api repos/<repo>/rules/branches/<base>` and `gh api repos/<repo>/branches/<base>/protection`. A 403 that mentions upgrading means the plan has none.
@@ -32,7 +46,7 @@ Find out as much as possible before asking anything:
 
 If `.claude/rules/git-workflow.md` or `.github/instructions/git-workflow.instructions.md` already exists, continue with "Updating" below.
 
-## 2. Ask
+## 3. Ask
 
 First ask whether to share or ignore the workflow, because the other questions depend on it:
 
@@ -46,11 +60,11 @@ Report where the repo's current rules contradict this workflow. Then ask about t
 - **Interview skills.** Before Claude works on an existing issue, it goes into plan mode and interviews the user, with two skills from the plugin `mattpocock-skills`. If it is missing, recommend it, and install it only if the user agrees: `claude plugin install mattpocock-skills@claude-plugins-official`. The workflow also works without it.
 - **What counts as breaking.** Propose a definition that fits: the public API for a library, saved data for an app or game, the interface and config for a command-line tool or service.
 
-## 3. Show the plan and wait
+## 4. Show the plan and wait
 
-List the files to add or change, the rules that will be replaced, the labels and the GitHub settings. Change nothing until the user approves.
+List the files to add or change, the rules that will be replaced, the labels and the GitHub settings. Change nothing until the user approves. Only the GitHub repo from step 1 may exist by then, because the user has confirmed that separately.
 
-## 4. Set up GitHub
+## 5. Set up labels and merge settings
 
 - Labels `chore` ("Tooling, settings, dependencies") and `breaking` ("Breaks something users rely on"). Create `enhancement`, `bug` and `documentation` if they are missing.
 - Merge settings:
@@ -62,7 +76,7 @@ List the files to add or change, the rules that will be replaced, the labels and
 
 - An issue, "Set up the dev workflow", labelled `chore`.
 
-## 5. Install
+## 6. Install
 
 Work on `chore/<issue>-dev-workflow`, in a worktree if that part was chosen. If you can't write in the worktree folder, ask the user to run `/add-dir` with its full path.
 
@@ -151,12 +165,12 @@ Worktrees are outside the folder that a session starts in. Without this entry, C
 
 - The workflow counts up from the highest `vX.Y.Z` tag on GitHub, and from `v0.0.0` if there is none. Existing local tags have to be on GitHub first.
 - If a manifest or a published release has a higher version than the highest tag, the first merge would go back to a lower one. Ask the user to push a starting tag with the current version before they merge, and give them the commands. Don't push it yourself.
-- Remove whatever creates versions now, as agreed in step 2.
+- Remove whatever creates versions now, as agreed in step 3.
 - `tag-on-merge.yml` runs on the push that a merge makes. A push without a pull request gets no version.
 - For a manifest other than `Cargo.toml`, write a small `stamp-version.sh` that takes `vX.Y.Z` and updates the manifest and its lockfile.
 - With `versions-stamped`, the workflow pushes to the base branch. If that branch is protected, the push fails unless GitHub Actions may bypass the rule. Prefer `versions-tag-only` there.
 
-## 6. Check, then open the pull request
+## 7. Check, then open the pull request
 
 - No placeholder or marker is left. This must print nothing:
 
