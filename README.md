@@ -29,7 +29,7 @@ For GitHub Copilot, see [below](#github-copilot).
 
 ## Update
 
-Update the plugin, then restart Claude Code:
+Update the plugin, then restart Claude Code. The commands only work if the plugin is installed. If it isn't, start with [Install](#install).
 
 ```sh
 claude plugin marketplace update woosar
@@ -38,7 +38,7 @@ claude plugin update dev-workflow@woosar
 
 You can also turn on auto-update for the marketplace in `/plugin`.
 
-This doesn't change repos that are already set up. To pull in the improvements there, run `/dev-workflow:setup` again in each repo.
+This alone doesn't change repos that are already set up, because each one has its own copy of the workflow. If that copy is older than the plugin, Claude offers to update it. A patch release alone causes no offer, and nothing in the repo changes unless you accept. You can also run `/dev-workflow:setup` again there yourself.
 
 ## Use
 
@@ -48,7 +48,7 @@ This doesn't change repos that are already set up. To pull in the improvements t
 
 How often Claude stops to ask for permission, for example before it runs `git` or `gh`, depends on your [permission settings](https://code.claude.com/docs/en/permissions). The plugin doesn't change them, apart from access to the worktree folder.
 
-Claude offers the setup once per repo and then doesn't ask there again, whatever you answer. That is only remembered on your computer, in `~/.claude/plugins/data/`.
+Claude offers the setup once per repo, and an update once per repo and minor version of the plugin. It doesn't ask again, whatever you answer. That is only remembered on your computer, in `~/.claude/plugins/data/`.
 
 If your repo already has a release tool such as semantic-release, the setup asks before replacing it. If you want to keep it, you can only keep the workflow to yourself.
 
