@@ -3,6 +3,7 @@
 A plugin for [Claude Code](https://code.claude.com). Ask for a change, and Claude takes it from issue to pull request on its own. You review and merge, and GitHub Actions releases the next version.
 
 - **Issues** are the backlog. Problems found along the way become issues too.
+- **An up-to-date start.** Claude checks that your main branch matches GitHub before it reads code or plans.
 - **A plan before the work.** Issues are often vague. Say "address issue 12", and Claude goes into plan mode, interviews you about the open decisions and shows you a plan. Once you approve, it starts right away.
 - **One branch per issue**, each in its own worktree with its own agent.
 - **Pull requests only.** Claude never pushes to your main branch and never merges.
