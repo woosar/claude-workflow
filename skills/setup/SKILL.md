@@ -11,6 +11,16 @@ The user decides whether the copy is **shared** or **ignored**. Shared means tha
 
 The templates are in [templates/](templates/) next to this file. [templates/git-workflow.md](templates/git-workflow.md) is the workflow itself. Read it first.
 
+## How to ask
+
+Ask every question and get every approval with the interactive question tool, from the very first one on: `AskUserQuestion` in Claude Code, `ask_user` in Copilot CLI. This covers all steps and the files linked from here. Use plain chat text only if there is no such tool.
+
+- Put the recommended answer first and say that it is recommended.
+- `AskUserQuestion` takes up to four questions at once, with two to four options each. Ask several prompts in a row if that isn't enough. A question that depends on another answer comes in a later prompt.
+- The user can always type an answer of their own instead of choosing one. Where the answer is free text, such as a name, say so in the question.
+- Each question must make sense by itself, because the prompt can hide the text above it. Long material, such as the plan, goes in chat first, and the prompt then names what is being approved.
+- If the user has to do something themselves, such as logging in, tell them what, then ask in a prompt whether it is done or they need help.
+
 ## 1. Get the project on GitHub
 
 This comes before everything else, also before any other question. The rest of the setup works with the repo on GitHub.
@@ -62,7 +72,7 @@ Report where the repo's current rules contradict this workflow. Then ask about t
 
 ## 4. Show the plan and wait
 
-List the files to add or change, the rules that will be replaced, the labels and the GitHub settings. Change nothing until the user approves. Only the GitHub repo from step 1 may exist by then, because the user has confirmed that separately.
+List the files to add or change, the rules that will be replaced, the labels and the GitHub settings. Then ask for approval in a prompt, with the options to go ahead or to change something. Change nothing until the user approves. Only the GitHub repo from step 1 may exist by then, because the user has confirmed that separately.
 
 ## 5. Set up labels and merge settings
 
@@ -189,6 +199,6 @@ Commit, push and open the PR with the new template. Merging is the user's step. 
 
 The repo already has the workflow. `git ls-files` shows whether its files are shared, and `git check-ignore` whether they are ignored. Keep it that way, but mention that it can be switched. If the user wants that, follow "Switching" in [ignored.md](ignored.md).
 
-Compare its files with the current templates. Differences are either adaptations to the project, which stay, or improvements in the template, which you propose one by one with the reason. Install the approved ones through an issue and a PR, as the repo's rules say. If the files are ignored, change them directly instead.
+Compare its files with the current templates. Differences are either adaptations to the project, which stay, or improvements in the template, which you propose with the reason, each as its own question. Install the approved ones through an issue and a PR, as the repo's rules say. If the files are ignored, change them directly instead.
 
 If the repo is set up for only one assistant, also ask whether to add the other one. [copilot.md](copilot.md) says how.

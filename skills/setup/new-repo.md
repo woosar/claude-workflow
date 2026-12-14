@@ -16,16 +16,15 @@ If there is a secret, stop until it is dealt with. Uncommitted files can be igno
 
 ## Ask
 
-**Name:** ask for it as an open question in chat and let the user type it. Don't choose one and don't offer a list. You may mention the name of the folder. GitHub allows letters, digits, `-`, `_` and `.`, so if something else is in it, ask again.
+Start with one prompt for the name, the visibility, the description and, if needed, the owner. Ask the rest in the next one.
 
-Then ask for the settings, with the interactive question tool if there is one:
-
+- **Name:** the user types it. Say in the question that they can type any name in the free-text field. The prompt needs options, so offer the name of the folder and one variation of it as shortcuts, and recommend neither. GitHub allows letters, digits, `-`, `_` and `.`, so if something else is in it, ask again.
 - **Visibility:** recommend private.
   - **Private:** only the user and people they invite can see it. Depending on the GitHub plan, branch protection is missing and Actions minutes are limited.
   - **Public:** everyone can read all files, the whole history, the issues and the pull requests, and making it private later doesn't take back what was copied. Mention the email address you found here. Also mention it if there is no license, because then nobody is allowed to reuse the code.
   - **Internal:** everyone in the company can see it. Offer it only for an organization that belongs to an enterprise.
 - **Owner:** only if `gh api user/orgs --jq '.[].login'` lists organizations. Otherwise it is the user's own account.
-- **Description:** propose one sentence. It is as visible as the repo.
+- **Description:** propose one sentence, or none. The user can type their own. It is as visible as the repo.
 - **Base branch:** keep the branch that the repo has, and never rename it. Ask only if there are several candidates, or no commits yet. Recommend `main` then.
 - **Other branches and tags:** if there are any, ask which of them to push too. Recommend the `v*` tags, because the version tags count on from them.
 
@@ -33,7 +32,7 @@ Check the name with `gh repo view <owner>/<name>`. If it finds a repo, don't pus
 
 ## Show it and wait
 
-Show owner and name, visibility, description, and what is pushed: the branch, the number of commits, and any other branches and tags. If there has to be a first commit, list its files. Then wait for a clear yes. A changed answer needs a new one.
+Show owner and name, visibility, description, and what is pushed: the branch, the number of commits, and any other branches and tags. If there has to be a first commit, list its files. Then ask for approval in a prompt that repeats the name, the visibility and what is pushed, with the options to create it, to change something or to cancel. Go on only after a clear yes. A changed answer needs a new one.
 
 ## Create it
 
