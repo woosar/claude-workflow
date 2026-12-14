@@ -25,17 +25,26 @@ The interview works best with [Matt Pocock's skills](https://github.com/mattpoco
 claude plugin install mattpocock-skills@claude-plugins-official
 ```
 
-To update dev-workflow: `claude plugin marketplace update woosar`, then `claude plugin update dev-workflow@woosar`. You can also turn on auto-update for the marketplace in `/plugin`.
-
 For GitHub Copilot, see [below](#github-copilot).
+
+## Update
+
+Update the plugin, then restart Claude Code:
+
+```sh
+claude plugin marketplace update woosar
+claude plugin update dev-workflow@woosar
+```
+
+You can also turn on auto-update for the marketplace in `/plugin`.
+
+This doesn't change repos that are already set up. To pull in the improvements there, run `/dev-workflow:setup` again in each repo.
 
 ## Use
 
 1. **Start Claude Code in your repo.** If the workflow isn't set up there yet, Claude offers to do it. You can also run `/dev-workflow:setup` yourself.
 2. **Set it up, once per repo.** Claude looks at the repo, asks about conflicts with your current rules, shows you a plan and opens a pull request with the adapted files. Merge it.
 3. **Just ask for changes.** From then on the rules load in every session, also for teammates who don't have the plugin.
-
-Run the setup again later to pull in improvements.
 
 How often Claude stops to ask for permission, for example before it runs `git` or `gh`, depends on your [permission settings](https://code.claude.com/docs/en/permissions). The plugin doesn't change them, apart from access to the worktree folder.
 
