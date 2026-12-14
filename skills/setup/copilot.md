@@ -1,6 +1,6 @@
 # Setting up a repo for GitHub Copilot
 
-Read this only when the repo is for Copilot, alone or together with Claude. [SKILL.md](SKILL.md) still applies. This file says what is different.
+Read this only when the repo is for Copilot, alone or together with Claude. [SKILL.md](SKILL.md) still applies. This file says what is different. If the workflow is ignored instead of shared, [ignored.md](ignored.md) changes a few of these points.
 
 ## Where the rules go
 

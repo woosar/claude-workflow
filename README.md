@@ -12,7 +12,7 @@ A plugin for [Claude Code](https://code.claude.com). Ask for a change, and Claud
 
 ## Install
 
-You need a repo on GitHub that you are an admin of, and the [GitHub CLI](https://cli.github.com), logged in.
+You need a repo on GitHub that you are an admin of (write access is enough if you keep the workflow to yourself), and the [GitHub CLI](https://cli.github.com), logged in.
 
 ```sh
 claude plugin marketplace add woosar/claude-workflow
@@ -43,16 +43,27 @@ This doesn't change repos that are already set up. To pull in the improvements t
 ## Use
 
 1. **Start Claude Code in your repo.** If the workflow isn't set up there yet, Claude offers to do it. You can also run `/dev-workflow:setup` yourself.
-2. **Set it up, once per repo.** Claude looks at the repo, asks about conflicts with your current rules, shows you a plan and opens a pull request with the adapted files. Merge it.
-3. **Just ask for changes.** From then on the rules load in every session, also for teammates who don't have the plugin.
+2. **Set it up, once per repo.** Claude looks at the repo, asks whether to share the workflow or [keep it to yourself](#share-it-or-keep-it-to-yourself) and about conflicts with your current rules, shows you a plan and opens a pull request. Merge it.
+3. **Just ask for changes.** From then on the rules load in every session, also for teammates who don't have the plugin if you share the workflow.
 
 How often Claude stops to ask for permission, for example before it runs `git` or `gh`, depends on your [permission settings](https://code.claude.com/docs/en/permissions). The plugin doesn't change them, apart from access to the worktree folder.
 
 Claude offers the setup once per repo and then doesn't ask there again, whatever you answer. That is only remembered on your computer, in `~/.claude/plugins/data/`.
 
-If your repo already has a release tool such as semantic-release, the setup asks before replacing it, and installs nothing if you want to keep it.
+If your repo already has a release tool such as semantic-release, the setup asks before replacing it. If you want to keep it, you can only keep the workflow to yourself.
+
+## Share it or keep it to yourself
+
+Not everyone who works on your repo wants this workflow or uses Claude. So the setup asks what to do with its files:
+
+- **Share:** they are committed, and everyone gets them. This is the full workflow, with templates and a version for every merge.
+- **Ignore:** they exist only on your computer. The only thing that gets committed is an entry in `.gitignore`. Claude works the same way for you, but without issue and pull request templates, version tags, new labels or changed repo settings. Run the setup again in every new clone.
+
+To switch later, run the setup again.
 
 ## What you get
+
+This is what a shared workflow installs. If you ignore it, you get only the rules, and `.claude/settings.local.json` instead of `.claude/settings.json`.
 
 | File | Purpose |
 |---|---|
@@ -63,7 +74,7 @@ If your repo already has a release tool such as semantic-release, the setup asks
 | `.claude/settings.json` | lets Claude write in the folder with the worktrees |
 | `docs/setup-gh.md` | how to install the GitHub CLI (optional) |
 
-It also adds a few labels and sets the repo to squash merges.
+Sharing it also adds a few labels and sets the repo to squash merges.
 
 The code rules are opinionated. Setup offers the ones that fit your repo, and you can drop any of them or change your copy.
 

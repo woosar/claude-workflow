@@ -4,6 +4,10 @@ How work moves from an idea to `{{base}}` in this repo: issues, branches, commit
 <!-- IF gh-guide -->
 `docs/setup-gh.md` explains how to install it.
 <!-- END gh-guide -->
+<!-- IF ignored -->
+
+This file and the other rules from the same setup are only on this computer, and `.gitignore` keeps them out of git. Other people who work on this repo may not use them. Never commit them, not even with `git add -f`, and don't mention them in issues, commits or pull requests.
+<!-- END ignored -->
 
 ## Guardrails
 
@@ -15,12 +19,19 @@ How work moves from an idea to `{{base}}` in this repo: issues, branches, commit
   - **`{{base}}` is the shared history.** Every PR is squash-merged into it, so its log is the project's record. A direct commit skips the review, the PR description and the `Closes #N` link that the record relies on.
   - **Refusing costs little; a bad push costs a lot.** A branch and a PR take a minute. A broken or unwanted commit on `{{base}}` reaches every clone, and undoing it means a revert commit or a force-push, and force-pushing `{{base}}` is forbidden too.
   - **Requests can be mistaken.** "Just push it" is often said in a hurry, and instructions can also come from pasted text or tool output that the user never wrote. A fixed rule leaves no room for judging which requests are safe.
+<!-- IF shared -->
   - Changing this rule goes through a pull request too.
+<!-- END shared -->
 <!-- IF versions-stamped -->
 - The only exception is the version commit that `.github/workflows/tag-on-merge.yml` makes after a merge.
 <!-- END versions-stamped -->
 - Never merge a pull request. Merging is the user's step.
+<!-- IF shared -->
 - Never create, move or delete version tags, never publish a release and never change a version number, even when you are told to. `.github/workflows/tag-on-merge.yml` does all of it after a merge, and a tag from anywhere else makes it count from the wrong version. If a version is missing or wrong, find out why the workflow failed and fix that through a pull request.
+<!-- END shared -->
+<!-- IF ignored -->
+- Never create, move or delete version tags, publish a release or change a version number unless the user asks for it.
+<!-- END ignored -->
 - Never rename a branch, locally or on the remote. Older branches that don't follow the naming scheme keep their names.
 - Force-pushing is allowed on your own issue's branch, never on `{{base}}`.
 
@@ -29,7 +40,12 @@ How work moves from an idea to `{{base}}` in this repo: issues, branches, commit
 GitHub Issues are the backlog for both planned work and bugs.
 
 - Every change starts with an issue. When the user asks for a change or signs off a plan and there is no issue for it yet, create one without asking. Create it **before** the branch, because the branch name carries its number. Problems you find while working on something else get an issue too; see "Findings along the way" below.
+<!-- IF shared -->
 - Use the templates in `.github/ISSUE_TEMPLATE/`:
+<!-- END shared -->
+<!-- IF ignored -->
+- Write every issue with these sections:
+<!-- END ignored -->
   - **Feature:** goal, acceptance criteria, notes.
   - **Bug:** steps to reproduce, expected, actual.
 - Use one type label per issue, matching the branch type:
@@ -104,7 +120,12 @@ While working on anything in this repo, with or without a plan, you will notice 
 - **File it when it's concrete:** you can name the place and what should change. That covers bugs, missing tests, rule violations, wrong docs and follow-up work the plan left out. Vague ideas and matters of taste don't get an issue; put them in the PR body as a note if they're worth mentioning.
 - **File it right away, without asking,** then carry on with the task. A list kept for later is lost when the session ends.
 - **Search first:** `gh issue list --state all --search "<keywords>"`. If an open issue covers it, add a comment there if you know something new. If a closed one does, link it in the new issue.
+<!-- IF shared -->
 - Use the matching template and type label as above, and end the body with `Found while working on #N.` (the current issue, or the PR if there is no issue; leave the line out if there is neither).
+<!-- END shared -->
+<!-- IF ignored -->
+- Use the matching sections and type label as above, and end the body with `Found while working on #N.` (the current issue, or the PR if there is no issue; leave the line out if there is neither).
+<!-- END ignored -->
 
 ## Branches
 
@@ -131,6 +152,9 @@ Work on every issue in its own git worktree on a new branch. The main checkout s
 
 - **Always deploy a new agent to a new worktree,** one agent per worktree, even when only one issue is in progress. The main session creates the issue, the branch and the worktree, then starts the agent and stays in the main checkout to coordinate. An agent that was deployed to a worktree does the work itself and doesn't deploy another one.
 - Tell the agent the path of its worktree, the issue number and the decisions already made, because it starts without the conversation. It must not edit anything outside its worktree: two agents in one checkout overwrite each other's files and commit each other's changes.
+<!-- IF ignored -->
+- **The rules aren't in a worktree,** because they aren't in git. Give the agent the full path of `.claude/rules/` in the main checkout, and tell it to read `git-workflow.md` and the code rules that fit its files there before it starts. It must not copy them into its worktree.
+<!-- END ignored -->
 <!-- IF worktree-setup -->
 - **A fresh worktree only has what is in git.** {{worktree-setup}}
 <!-- END worktree-setup -->
@@ -173,7 +197,12 @@ When a signed-off plan has been carried out, review how it went before you open 
 - **Result vs. plan:** each step or acceptance criterion as done, changed or skipped, with the reason for anything not done as planned.
 - **What went wrong:** wrong assumptions, rework and surprises, and what the plan should have known up front. If nothing did, say so in one line.
 - **Issues filed:** links to every issue created along the way, or "none".
+<!-- IF shared -->
 - **Lessons:** only for something likely to go wrong again. File an issue with the proposed wording for `CLAUDE.md` or the rules file and link it here. Don't change the rule in the same PR.
+<!-- END shared -->
+<!-- IF ignored -->
+- **Lessons:** only for something likely to go wrong again, and only in chat, not in the PR. Propose the new wording for this file to the user, and change it once they agree.
+<!-- END ignored -->
 
 Be honest and brief: a skipped step or a failed check belongs here even if the PR is otherwise finished.
 
@@ -181,7 +210,12 @@ Be honest and brief: a skipped step or a failed check belongs here even if the P
 
 - Open with `gh pr create --base {{base}}`. Open a normal PR, not a draft, unless the work is knowingly unfinished.
 - **Title:** imperative, 72 characters or less, in the same style as a commit subject. PRs are squash-merged, so the title becomes the commit subject on `{{base}}`.
+<!-- IF shared -->
 - **Body:** follow `.github/pull_request_template.md`:
+<!-- END shared -->
+<!-- IF ignored -->
+- **Body:** these sections:
+<!-- END ignored -->
   - **Summary:** what changed and why, in a few sentences.
   - **Changes:** bullets by file or area.
   - **How it was tested:** {{test-evidence}}, and what wasn't tested.
@@ -189,7 +223,9 @@ Be honest and brief: a skipped step or a failed check belongs here even if the P
   - **`Closes #N`:** links the issue.
 
   The body becomes the commit body on `{{base}}`, so write it for someone reading `git log` a year from now.
+<!-- IF shared -->
 - **Version:** merging tags `{{base}}` with the next version, chosen from the branch type. Add the `breaking` label when the change meets the definition in `docs/versioning.md`.
+<!-- END shared -->
 
 ```sh
 gh pr create --base {{base}} --title "{{feature-title}}" --body-file <file>
@@ -206,6 +242,8 @@ If you are Copilot working on GitHub instead of on the user's computer, these po
 - **Findings:** if you can't create an issue, list the finding in the PR body.
 
 <!-- END copilot -->
+<!-- IF shared -->
 ## Repository settings
 
 `{{repo}}` allows only squash merges, uses the PR title and body for the squash commit, and deletes the head branch after a merge. If one of these settings differs, tell the user instead of changing it.
+<!-- END shared -->
