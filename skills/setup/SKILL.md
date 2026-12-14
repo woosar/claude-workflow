@@ -33,6 +33,8 @@ This comes before everything else, also before any other question. The rest of t
    - **A GitHub remote, but nothing pushed yet:** check what would be uploaded, as [new-repo.md](new-repo.md) describes, and ask before you push the base branch.
    - **A GitHub remote with another name than `origin`:** use that one and don't create another. Write its name instead of `origin` in the commands of the installed workflow. If there are several, ask which one.
 
+**This step is only the start of the setup.** As soon as the repo is on GitHub, go on with step 2 right away, in the same turn and without asking whether to continue. That holds whichever way it got there: it was there already, you just created it, or you just pushed to it for the first time. After a login or an install, check again and go on with the next point in the same way.
+
 Stop only if the user doesn't want to log in or doesn't want a repo on GitHub, or if the only remotes are on another host. Say why the setup can't go on.
 
 ## 2. Inspect

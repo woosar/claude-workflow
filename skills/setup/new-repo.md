@@ -48,10 +48,12 @@ Show owner and name, visibility, description, and what is pushed: the branch, th
 
    Use `--public` or `--internal` if the user chose that. Don't add `--push`: it pushes whatever branch is checked out.
 3. Push the other branches and tags the user chose, each by its name.
-4. Check the result, and give the user the link:
+4. Check the result:
 
    ```sh
    gh repo view <owner>/<name> --json url,visibility,defaultBranchRef,hasIssuesEnabled
    ```
+
+5. **Go on with the setup.** Creating the repo isn't the end of it. Give the user the link in one line and continue with step 2 in [SKILL.md](SKILL.md) right away, in the same turn and without asking whether to continue.
 
 If the push fails, the empty repo stays. Say so, fix the cause and push again. Never delete it, and never get around a push that GitHub blocked because of a secret.
