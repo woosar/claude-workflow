@@ -506,6 +506,29 @@ impl<Repo: OrderRepository, Clock: TimeSource> OrderService<Repo, Clock> {
 - **No mutable global state.** No `static mut`, no global `Mutex` behind a `LazyLock` as a substitute for passing a value. Read-only global constants are fine.
 - **Configuration is read once** at startup, parsed into a typed config (Rule 10), and passed down. Code deep in the call tree doesn't call `std::env::var`.
 
+**Across directories.** Inside one directory, modules may use each other directly. When code in one directory depends on another directory (Rule 25), *how* it depends decides whether that is fine. Inject, don't construct; and prefer a trait, so that the owner of the other directory can't break you by changing their type.
+
+```text
+src/
+|-- lib.rs
+|-- store.rs            // pub trait Store: the contract, owned by the level that wires
+|-- orders/             // OrderService<S: Store>: works with the trait
+|-- sql/                // SqlStore: implements the trait
+`-- app.rs              // the only place that knows both: builds SqlStore, injects it
+```
+
+| Use across directories | Verdict |
+|---|---|
+| Through a trait defined at the lowest common parent (or by the consumer) | fine: this is the goal |
+| Through a trait defined inside the implementing directory | note: its owner can still change it and break you; move the trait up |
+| Naming a concrete type, calling methods on an injected value, constructing a value | note: allowed, but it couples you to that directory |
+| Calling a function or associated function of a service directly | warning: it can't be injected or swapped |
+| Constructing a service | violation: have it injected; the common parent builds and wires both sides |
+
+- **Values vs services.** Values are data: enums, newtypes (Rule 11), error types, plain records that derive `Copy`, `PartialEq` or `Eq`. Anyone may construct them, like `String` or a DTO in C#. Services have behavior you might want to swap: storage, clients, engines, formatters. Only services are injected.
+- **A trait doesn't belong to its implementer.** If `sql/` defines `Store` and `orders/` uses it, `orders/` still depends on `sql/`. Put the trait where neither side owns it alone.
+- **Traits at real seams, not everywhere.** This isn't C#'s interface-per-class. A concrete type across directories is a note, not an error; add the trait where swapping or isolation actually matters (Rule 5's boundary exception).
+
 ---
 
 ## Rule 16 - Borrow in parameters, own in fields and return values
@@ -667,7 +690,8 @@ src/
 
 - **Each directory is one composition** (prong 1 of API design): the files in it belong together more closely than to anything outside it.
 - **Each module root acts as the `lib.rs` of its subtree.** It declares its submodules privately and re-exports only what the parent needs (Rule 0). `discount.rs` is an implementation detail of `pricing`; `orders` never sees it unless `pricing` deliberately passes it on.
-- **The tree follows the dependency DAG (Rule 8).** Deeper modules are building blocks; higher modules orchestrate them. A submodule doesn't reach up into its parent's siblings. If it needs something from there, that thing belongs lower in the tree.
+- **The tree follows the dependency DAG (Rule 8).** Deeper modules are building blocks; higher modules orchestrate them. Inside one directory, modules may use each other and anything below them: `pricing_engine.rs` uses `discount.rs` freely. Code that leaves its directory (up two or more levels, then down into another branch) crosses a boundary, and Rule 15's rules for crossing directories apply.
+- **Shared things live at the lowest common parent.** A trait or value type that several directories use is defined in the lowest directory that contains all of its users, in its own file next to those directories, not inside one of them. If only `pricing/discount/` and `pricing/tax/` share it, it goes in `pricing/`, not in `lib.rs`. No `traits.rs` or `types.rs` buckets: one item per file (Rule 1), named after what it is.
 - **The structure emerges; it isn't planned upfront.** You often can't see the right grouping at the start. Treat it as a refactoring trigger:
   - **Main trigger, by meaning:** as soon as you can name a subset of files that belong together more closely than to the rest, they become a submodule.
   - **Warning sign, by count:** more than about seven files at one level almost always hides such a group. Look for it.
