@@ -54,6 +54,7 @@ Find out as much as possible before asking anything else:
 - **Other people:** who else commits or opens pull requests, and whether the repo already has files for Claude in git.
 - **Backlog:** where planned work lives now.
 - **Interview skills:** whether the plugin `mattpocock-skills` is installed (`claude plugin list`).
+- **Auto-update:** only in Claude Code, and only if `claude plugin list` shows `dev-workflow@woosar`. `autoUpdate` in the `woosar` entry under `extraKnownMarketplaces` in the user's `settings.json` decides. If it isn't there, the one in `plugins/known_marketplaces.json` does, and without either it is off. Both files are in `~/.claude/`, or in `$CLAUDE_CONFIG_DIR` if that is set.
 - **Assistants:** whether the repo is used with GitHub Copilot: `.github/copilot-instructions.md`, `.github/instructions/`, `copilot/...` branches, or a setup that runs in Copilot right now.
 
 If `.claude/rules/git-workflow.md` or `.github/instructions/git-workflow.instructions.md` already exists, continue with "Updating" below.
@@ -70,11 +71,12 @@ Report where the repo's current rules contradict this workflow. Then ask about t
 - **Optional parts:** worktree per agent, the code rules that fit the repo, gh guide. Recommend the first two, and the guide only if several people or machines work on the repo.
 - **An existing release system.** Version tags are a fixed part of the shared workflow: every merged pull request gets at least a PATCH, from GitHub Actions and never from Claude. Two systems would fight over the tags, so show what would be removed and ask. If the user wants to keep the old one, the workflow can only be ignored. Offer that, and install nothing if they don't want it either.
 - **Interview skills.** Before Claude works on an existing issue, it goes into plan mode and interviews the user, with two skills from the plugin `mattpocock-skills`. If it is missing, recommend it, and install it only if the user agrees: `claude plugin install mattpocock-skills@claude-plugins-official`. The workflow also works without it.
+- **Auto-update.** If it is off, ask whether to turn it on, and recommend it. Explain that Claude Code then downloads and runs new versions of this plugin without asking each time, and that this affects only the user's own computer. Ask once per run.
 - **What counts as breaking.** Propose a definition that fits: the public API for a library, saved data for an app or game, the interface and config for a command-line tool or service.
 
 ## 4. Show the plan and wait
 
-List the files to add or change, the rules that will be replaced, the labels and the GitHub settings. Then ask for approval in a prompt, with the options to go ahead or to change something. Change nothing until the user approves. Only the GitHub repo from step 1 may exist by then, because the user has confirmed that separately.
+List the files to add or change, the rules that will be replaced, the labels and the GitHub settings, and auto-update if the user wants it. Then ask for approval in a prompt, with the options to go ahead or to change something. Change nothing until the user approves. Only the GitHub repo from step 1 may exist by then, because the user has confirmed that separately.
 
 ## 5. Set up labels and merge settings
 
@@ -124,6 +126,12 @@ With the `worktrees` part, add the worktree folder to `.claude/settings.json`, a
 ```
 
 Worktrees are outside the folder that a session starts in. Without this entry, Claude asks for permission at every step there. It takes effect once the user has merged it and accepted it in the trust dialog, so mention it in the plan and in the PR.
+
+### Auto-update
+
+If the user wants it, set `"autoUpdate": true` next to `source` in the existing `woosar` entry in their own `settings.json`, the file from step 2. Keep everything else, and check that the file is still valid JSON. If the entry isn't there, don't add one: ask the user to turn auto-update on in `/plugin` > Marketplaces > woosar.
+
+It is the user's own choice, so it never goes into the repo's `.claude/settings.json` or into the PR.
 
 ### Code rules
 
@@ -204,3 +212,5 @@ The repo already has the workflow. `git ls-files` shows whether its files are sh
 Compare its files with the current templates. Differences are either adaptations to the project, which stay, or improvements in the template, which you propose with the reason, each as its own question. Install the approved ones through an issue and a PR, as the repo's rules say. If the files are ignored, change them directly instead.
 
 If the repo is set up for only one assistant, also ask whether to add the other one. [copilot.md](copilot.md) says how.
+
+If auto-update is off, ask about it here too, as in step 3. Turn it on as step 6 says, once the user agrees.
