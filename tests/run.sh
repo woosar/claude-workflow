@@ -126,6 +126,19 @@ for name in $(grep -rhoP '(<!--|#) IF \K[a-z0-9.-]+' "$templates" | sort -u); do
   grep -q "\`$name\`" "$skill/SKILL.md" || check "block $name is in SKILL.md" yes no
 done
 
+# Ignored, the workflow names nothing that is only installed when it is shared.
+without() { # <block>...: drops these blocks from stdin
+  local args=() name
+  for name in "$@"; do args+=(-e "/<!-- IF $name -->/,/<!-- END $name -->/d"); done
+  sed "${args[@]}"
+}
+workflow="$templates/git-workflow.md"
+shared_only='tag-on-merge|versioning\.md|ISSUE_TEMPLATE|pull_request_template|setup-gh|template|`breaking`'
+check "ignored workflow names no shared files" "" \
+  "$(without shared versions-stamped gh-guide code-rules copilot < "$workflow" | grep -nE "$shared_only" || true)"
+check "shared workflow isn't called ignored" "" \
+  "$(without ignored < "$workflow" | grep -nE 'gitignore|only on this computer' || true)"
+
 # A repo for Claude only gets no text about Copilot.
 for file in "$templates"/*.md "$templates"/*.yml; do
   check "Copilot only in its blocks in $(basename "$file")" "" \

@@ -5,7 +5,9 @@ description: Install the dev workflow (issues, branches, worktrees, pull request
 
 # Set up the dev workflow
 
-Install an adapted copy of the workflow in the current repo. The repo owns its copy: Claude loads it in every session there and follows it without being asked, and changes to it are reviewed there like any other change.
+Install an adapted copy of the workflow in the current repo. Claude loads it in every session there and follows it without being asked.
+
+The user decides whether the copy is **shared** or **ignored**. Shared means that it is committed: the repo owns it, and changes to it are reviewed like any other change. Ignored means that it exists only on the user's computer, and the only thing other people see is an entry in `.gitignore`. This file describes the shared setup, and [ignored.md](ignored.md) says what is different when it is ignored.
 
 The templates are in [templates/](templates/) next to this file. [templates/git-workflow.md](templates/git-workflow.md) is the workflow itself. Read it first.
 
@@ -14,7 +16,8 @@ The templates are in [templates/](templates/) next to this file. [templates/git-
 Find out as much as possible before asking anything:
 
 - **GitHub:** `gh auth status`, then `gh repo view --json nameWithOwner,visibility,defaultBranchRef,hasIssuesEnabled`, the merge settings (`gh api repos/<repo>`), labels, open issues and pull requests, the user's permission (`gh repo view --json viewerPermission`) and whether Actions is enabled (`gh api repos/<repo>/actions/permissions`).
-- **Stop and say what is missing** if there is no GitHub remote, `gh` isn't logged in, the user is not an admin of the repo (the merge settings need it), or a pull request with this setup is already open. If Actions is disabled, ask the user to enable it: the version tags depend on it.
+- **Stop and say what is missing** if there is no GitHub remote, `gh` isn't logged in, the user can't push to the repo, or a pull request with this setup is already open.
+- **What sharing needs:** the user must be an admin of the repo, because of the merge settings, and Actions must be enabled, because of the version tags. If they aren't an admin, the workflow can only be ignored. If Actions is disabled, ask them to enable it once they choose to share.
 - **Base branch:** the branch that work is merged into. Usually the default branch, but check what `CLAUDE.md` and the recent history say.
 - **Branch protection:** `gh api repos/<repo>/rules/branches/<base>` and `gh api repos/<repo>/branches/<base>/protection`. A 403 that mentions upgrading means the plan has none.
 - **Local state:** uncommitted files and commits that aren't on GitHub yet. Branches start from the GitHub state, so unpushed commits on the base branch have to be pushed first. Ask before pushing them.
@@ -22,6 +25,7 @@ Find out as much as possible before asking anything:
 - **Versions:** existing `v*` tags, what creates them (a release tool such as semantic-release, a hook, a workflow, a person), which manifests hold a version, and what reads it.
 - **Languages:** which code rules fit. See "Code rules" below.
 - **Build and test:** the commands, how heavy they are, and which files a fresh worktree lacks because they aren't in git.
+- **Other people:** who else commits or opens pull requests, and whether the repo already has files for Claude in git.
 - **Backlog:** where planned work lives now.
 - **Interview skills:** whether the plugin `mattpocock-skills` is installed (`claude plugin list`).
 - **Assistants:** whether the repo is used with GitHub Copilot: `.github/copilot-instructions.md`, `.github/instructions/`, `copilot/...` branches, or a setup that runs in Copilot right now.
@@ -30,11 +34,15 @@ If `.claude/rules/git-workflow.md` or `.github/instructions/git-workflow.instruc
 
 ## 2. Ask
 
+First ask whether to share or ignore the workflow, because the other questions depend on it:
+
+- **Share or ignore.** Always ask, even if the answer looks obvious. Explain both: shared, everyone who works on the repo gets the files, and the issue templates and version tags come with them. Ignored, nobody else is bothered with them, but there are no templates and no version tags. Recommend ignoring it if other people work on the repo and nothing shows that they use Claude or Copilot, and sharing it otherwise. If the user wants it ignored, read [ignored.md](ignored.md) before you go on.
+
 Report where the repo's current rules contradict this workflow. Then ask about those conflicts and about anything the repo didn't answer, with a recommendation for each question:
 
 - **Assistants:** Claude, GitHub Copilot or both. Recommend Claude only, unless you found signs of Copilot. This file describes the setup for Claude. With Copilot, read [copilot.md](copilot.md) too before you go on.
 - **Optional parts:** worktree per agent, the code rules that fit the repo, gh guide. Recommend the first two, and the guide only if several people or machines work on the repo.
-- **An existing release system.** Version tags are a fixed part: every merged pull request gets at least a PATCH, from GitHub Actions and never from Claude. Two systems would fight over the tags, so show what would be removed and ask. If the user wants to keep the old one, stop here and install nothing.
+- **An existing release system.** Version tags are a fixed part of the shared workflow: every merged pull request gets at least a PATCH, from GitHub Actions and never from Claude. Two systems would fight over the tags, so show what would be removed and ask. If the user wants to keep the old one, the workflow can only be ignored. Offer that, and install nothing if they don't want it either.
 - **Interview skills.** Before Claude works on an existing issue, it goes into plan mode and interviews the user, with two skills from the plugin `mattpocock-skills`. If it is missing, recommend it, and install it only if the user agrees: `claude plugin install mattpocock-skills@claude-plugins-official`. The workflow also works without it.
 - **What counts as breaking.** Propose a definition that fits: the public API for a library, saved data for an app or game, the interface and config for a command-line tool or service.
 
@@ -126,6 +134,8 @@ Worktrees are outside the folder that a session starts in. Without this entry, C
 
 | Block | Keep when |
 |---|---|
+| `shared` | the workflow is committed |
+| `ignored` | the workflow is ignored; see [ignored.md](ignored.md) |
 | `gh-guide`, `worktrees`, `code-rules` | the part was chosen |
 | `claude-only` | the repo is for Claude and not for Copilot |
 | `copilot` | the repo is for Copilot, alone or together with Claude; see [copilot.md](copilot.md) |
@@ -163,6 +173,8 @@ Commit, push and open the PR with the new template. Merging is the user's step. 
 
 ## Updating
 
-The repo already has the workflow. Compare its files with the current templates. Differences are either adaptations to the project, which stay, or improvements in the template, which you propose one by one with the reason. Install the approved ones through an issue and a PR, as the repo's rules say.
+The repo already has the workflow. `git ls-files` shows whether its files are shared, and `git check-ignore` whether they are ignored. Keep it that way, but mention that it can be switched. If the user wants that, follow "Switching" in [ignored.md](ignored.md).
+
+Compare its files with the current templates. Differences are either adaptations to the project, which stay, or improvements in the template, which you propose one by one with the reason. Install the approved ones through an issue and a PR, as the repo's rules say. If the files are ignored, change them directly instead.
 
 If the repo is set up for only one assistant, also ask whether to add the other one. [copilot.md](copilot.md) says how.
