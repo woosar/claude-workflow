@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests the version scripts and the hook, and checks the templates against SKILL.md.
+# Tests the version scripts and the hook, and checks the skills and the templates.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -94,7 +94,7 @@ offer() { # <folder>: prints offer, update, silent or the exit code
   out="$(cd "$1" && CLAUDE_PLUGIN_DATA="$data" bash "$hook" 2>&1)" || { echo "exit $?"; return; }
   case "$out" in
     *"dev-workflow:setup does the setup"*) echo offer ;;
-    *"dev-workflow:setup does the update"*) echo update ;;
+    *"dev-workflow:update does the update"*) echo update ;;
     *) echo "silent$out" ;;
   esac
 }
@@ -199,6 +199,18 @@ check "no plugin.json, no update" silent "$(offer "$work/unreadable")"
 unset CLAUDE_PLUGIN_ROOT
 set_up no-root ""
 check "finds plugin.json without CLAUDE_PLUGIN_ROOT" update "$(offer "$work/no-root")"
+
+# The skills are also installed without the plugin, so their links are relative and
+# stay inside skills/.
+links=0
+for file in skills/*/*.md; do
+  for link in $(grep -oP '\]\(\K[^)#]+' "$file" | grep -v '^https\?:' || true); do
+    links=$((links + 1))
+    target="$(realpath -m --relative-to=. "$(dirname "$file")/$link")"
+    [[ "$link" != /* && "$target" == skills/* && -e "$target" ]] || check "link $link in $file leads to a file in skills/" yes no
+  done
+done
+check "found links in the skills" yes "$([[ "$links" -gt 0 ]] && echo yes || echo no)"
 
 for name in $(grep -rhoP '(?<!\$)\{\{\K[a-z0-9.-]+' "$templates" | sort -u); do
   grep -q "\`$name\`" "$skill/SKILL.md" || check "placeholder $name is in SKILL.md" yes no
