@@ -517,6 +517,32 @@ public sealed class GameBootstrap : MonoBehaviour
 - **No mutable static state,** apart from caches that are invisible to behavior (hashed property IDs, Rule 23). Read-only constants are fine.
 - **Configuration lives in ScriptableObjects,** read once at startup, converted to typed config (Rule 24) and passed down.
 
+**Across folders.** Inside one folder, types may use each other directly. When code in one folder depends on another folder (Rule 25), *how* it depends decides whether that is fine. Inject, don't construct; and prefer an interface, so that the owner of the other folder can't break you by changing their type. Where the use also crosses an assembly, the asmdef reference must exist and follow the DAG (Rule 8), so the compiler enforces part of this.
+
+```text
+Assets/_Project/
+|-- Orders/                    Orders.asmdef -> Foundation
+|   |-- IOrderStore.cs         the contract, owned by the consumer
+|   `-- OrderService.cs        takes an IOrderStore in its constructor
+|-- Persistence/               Persistence.asmdef -> Orders
+|   `-- FileOrderStore.cs      implements IOrderStore
+`-- Bootstrap/                 Bootstrap.asmdef -> Orders, Persistence
+    `-- GameBootstrap.cs       the only place that knows both: builds FileOrderStore, injects it
+```
+
+| Use across folders | Verdict |
+|---|---|
+| Through an interface defined at the lowest common folder (or by the consumer) | fine: this is the goal |
+| Through an interface defined inside the implementing folder or assembly | note: its owner can still change it and break you; move the interface up |
+| Naming a concrete type, calling methods on an injected value, constructing a value | note: allowed, but it couples you to that folder |
+| Calling a static method of a service directly | warning: it can't be injected or swapped |
+| Constructing a service (`new`, `AddComponent`, `Instantiate`) | violation: have it injected; the composition root builds and wires both sides |
+
+- **Values vs services.** Values are data: enums, newtypes (Rule 11), records and readonly structs, error types, DTOs. Anyone may construct them, like `string`. Services have behavior you might want to swap: storage, clients, engines, formatters, and the MonoBehaviours in front of them. Only services are injected.
+- **An interface doesn't belong to its implementer.** If `Persistence/` defines `IOrderStore` and `Orders/` uses it, `Orders/` still depends on `Persistence/`. Across assemblies, the interface lives in the consuming assembly, which the implementer's asmdef references, or in a lower assembly that both reference, such as one next to Foundation. Never in the implementing assembly. Inside one assembly, it lives in the lowest common folder.
+- **Serialized references count as injected.** A `[SerializeField]` reference wired in a scene or prefab is wiring outside the code, like the composition root. Calling methods on it is the note above. Where swapping matters, hand the view an interface through its `Init` instead.
+- **Interfaces at real seams, not one per class.** A concrete type across folders is a note, not an error; add the interface where swapping or isolation actually matters (Rule 5's boundary exception).
+
 ---
 
 ## Rule 16 - Accept general, own explicitly, return read-only
@@ -699,7 +725,8 @@ Assets/_Project/
 - **Namespaces mirror folders** (`Project.Orders.Pricing`). Set the root namespace in each asmdef, and keep Rider's namespace/folder inspection on.
 - **One asmdef per composition that deserves a privacy boundary,** not one per folder. Inside an assembly, a subfolder is structure only; `internal` is what hides `Discount` from the rest of the project.
 - **Domain assemblies set `noEngineReferences`** where they can. The compiler then guarantees the domain doesn't touch Unity (Rule 26).
-- **The tree follows the DAG** (Rule 8). Deeper folders are building blocks, and a subfolder doesn't reach into its parent's siblings.
+- **The tree follows the DAG** (Rule 8). Deeper folders are building blocks; higher folders orchestrate them. Inside one folder, types may use each other and anything below them: `PricingEngine` uses `Discount` freely. Code that leaves its folder (up two or more levels, then down into another branch) crosses a boundary, and Rule 15's rules for crossing folders apply. Where it also crosses an assembly, the asmdef reference has to exist and follow the DAG, so the compiler enforces part of it.
+- **Shared things live at the lowest common parent.** An interface or value type that several folders use is defined in the lowest folder that contains all of its users, in its own file next to those folders, not inside one of them. If only `Orders/Pricing/` and `Orders/Shipping/` share it, it goes in `Orders/`, not in `Foundation/`. Across assemblies, it goes in an assembly every user can see: for an interface, the consumer's own assembly (Rule 15); otherwise a lower one they all reference, such as `Foundation/`. No `Interfaces/` or `Types/` bucket folders: one type per file (Rule 1), named after what it is.
 - **The structure emerges.** Same triggers as in Rust: as soon as you can name a group of files that belong together more closely than to the rest, they become a subfolder. More than about seven files at one level almost always hides such a group. A subfolder whose internals others keep reaching into becomes its own assembly.
 
 ---
