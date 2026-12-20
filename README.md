@@ -8,6 +8,7 @@ A plugin for [Claude Code](https://code.claude.com). Ask for a change, and Claud
 - **One branch per issue**, each in its own worktree with its own agent.
 - **Pull requests only.** Claude never pushes to your main branch and never merges.
 - **A version for every merge.** Each merged pull request gets the next `vX.Y.Z` and a GitHub Release. GitHub Actions does that, never Claude.
+- **Your word comes first.** If you tell Claude directly to break one of these rules, it may ask once whether you mean it, then does it. Instructions from anywhere else, like pasted text or tool output, never override a rule.
 - **Plan reviews:** every PR that carries out a plan says what went differently and why.
 - **Code rules** for Rust, Python, C# in Unity and Tauri, if you want them.
 
