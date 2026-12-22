@@ -10,7 +10,7 @@ Update the plugin, then this repo's own copy of the workflow. The user approves 
 ## 1. Check the repo
 
 1. Run `git fetch` and bring the base branch up to date, as the repo's workflow says. If its copy doesn't say how, fast-forward only, and never touch uncommitted changes or local commits.
-2. Look for `.claude/rules/git-workflow.md` and `.github/instructions/git-workflow.instructions.md`, in the main checkout and on the base branch on GitHub. If neither exists, point the user to `/dev-workflow:setup` and stop. If one only points to the other, the other one is the copy.
+2. Look for `.claude/rules/git-workflow.md` and `.github/instructions/git-workflow.instructions.md`, in the main checkout and on the base branch on GitHub. If neither exists, point the user to `/dev-workflow:setup` and stop. If one only points to the other, the other one is the copy. The details may be in `starting-work.md` and `finishing-work.md`, in `.claude/workflow/` or `.github/dev-workflow/`. They belong to the copy.
 3. Follow the rules in that copy from here on. If a pull request that updates the workflow is already open, give the user its link and stop.
 
 ## 2. Update the plugin
@@ -40,6 +40,7 @@ Read `update/SKILL.md` there. If it differs from this file, follow it instead, f
   ```
 
   What changed between those files and the new ones is new. Everything else that differs in the repo is the project's own adaptation and stays.
+  If that version still has the whole workflow in `git-workflow.md`, compare it with the three current files together. Text that only moved is not new. The split itself is one item of the list, and not an optional one: "Updating" says how to apply it, and what to do if the user leaves it out.
 - **No version, or the download fails:** compare the copy with the new templates and judge which differences are improvements, as "Updating" says.
 
 Leave out what doesn't apply to this repo, what it already has, and changes to parts that the project dropped on purpose. New optional parts and code rules that fit are optional items. So are adding the other assistant and turning on auto-update, which "Updating" would ask about separately.
