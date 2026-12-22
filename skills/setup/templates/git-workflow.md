@@ -103,10 +103,20 @@ gh issue create --title "{{feature-title}}" --label enhancement --body-file <fil
 Every issue handled by itself reads its code and background from scratch. Issues that touch the same context cost fewer tokens each when they are done together, in one pull request. So when the user asks you to work on an issue ("work on issue 12") or on the backlog ("let's work on the issues"), look for such issues first, before you plan:
 
 1. **List all open issues** with `gh issue list --state open --limit 200 --json number,title,labels`. Open the body only where the title suggests a match, and don't read code for this: finding a group must cost less than it saves. Leave out issues that already have a branch or an open pull request.
-2. **Look for groups:** issues that change the same files or types, or need the same background. The same label or a similar title isn't enough. Keep a group small enough for one session and for a pull request that can be reviewed in one go. If the user named an issue, only look for others that fit it.
-3. **Ask** with the interactive question tool whether to do them in one pull request. Name the issues and the context they share, and offer to do them separately too. Never group without a yes. If nothing fits together, don't ask; say so in one line and carry on.
+2. **Look for groups:** issues that change the same files or types, or need the same background. The same label or a similar title isn't enough. Keep a group small enough for one session and for a pull request that can be reviewed in one go. Features and fixes can share a group, but urgent and breaking issues stay separate.
+3. **Ask** with the interactive question tool, and never group without a yes. Name the issues and the context they share, and say so if a fix would have to wait for a feature in the same pull request.
+   - **One issue named:** look only for others that fit it, and offer to do it alone too.
+   - **Several issues named** ("work on 12 and 14"): don't search for more. If they share context, ask whether to do them in one pull request or separately. If they don't, say so and do them one after another.
+   - **The backlog:** show all groups and the issues left over in one overview, suggest which to start with, and let the user pick. Start only that one.
 
-A group is then handled like one issue: one interview and plan that covers every issue in it, one branch, one pull request. The issues themselves stay as they are: don't merge, rewrite or refile them. If the group turns out too big, finish what is done and leave the other issues open.
+   If nothing fits together, don't ask about grouping; say so in one line and carry on.
+
+A request for a new change that has no issue yet starts without this search.
+
+A group is then handled like one issue: one branch, one pull request, and one interview and plan with a section for each issue. Being in a group settles nothing about an issue, so ask about every decision it leaves open. The issues themselves stay as they are: don't merge, rewrite or refile them.
+
+- **An issue turns out much bigger than planned, or is blocked:** drop it from the group without asking and finish the others. Leave it open with a comment on what you found, and explain it in the plan review.
+- **The pull request is open:** if the user picked the group from the backlog, name the next one and wait. If it needs other context, suggest a fresh session for it, because that is cheaper.
 
 ### Plan before you start
 
@@ -178,7 +188,7 @@ Name new branches `<type>/<issue>-<kebab-case-summary>`:
 - `chore/<n>-...`: tooling, settings, generated files, dependencies
 - `docs/<n>-...`: documentation only
 
-Branch from `{{base}}` once it is up to date; see "Before you start" above. One branch per issue, or per group the user agreed to; see "Group issues that share context" above. A group's branch carries the number of its main issue: the one the user named, otherwise the biggest. Its type is `feature` if any issue in the group is one.
+Branch from `{{base}}` once it is up to date; see "Before you start" above. One branch per issue, or per group the user agreed to; see "Group issues that share context" above. A group's branch carries the number of its main issue: the one the user named, or the biggest if they named several or none. Its type is `feature` if any issue in the group is one.
 
 <!-- IF worktrees -->
 ### Worktrees
