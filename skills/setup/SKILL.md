@@ -52,6 +52,8 @@ Find out as much as possible before asking anything else:
 - **Local state:** uncommitted files and commits that aren't on GitHub yet. Branches start from the GitHub state, so unpushed commits on the base branch have to be pushed first. Ask before pushing them.
 - **Existing rules:** `CLAUDE.md`, `AGENTS.md`, `.claude/rules/`, `CONTRIBUTING.md`, git hooks (`git config core.hooksPath`, `.githooks/`, `.husky/`), commit style, templates and workflows in `.github/`.
 - **Versions:** existing `v*` tags, what creates them (a release tool such as semantic-release, a hook, a workflow, a person), which manifests hold a version, and what reads it.
+- **Rust versions:** the repo gets one version, equal to its tag. "Rust" below says what to look for.
+- **Line endings:** the `eol` and `text` rules in `.gitattributes`, and the files that are stored with CRLF: `git ls-files --eol | grep -E '^i/(crlf|mixed)'`.
 - **Languages:** which code rules fit. See "Code rules" below.
 - **Build and test:** the commands, how heavy they are, and which files a fresh worktree lacks because they aren't in git.
 - **Other people:** who else commits or opens pull requests, and whether the repo already has files for Claude in git.
@@ -73,6 +75,8 @@ Report where the repo's current rules contradict this workflow. Then ask about t
 - **Assistants:** Claude, GitHub Copilot or both. Recommend Claude only, unless you found signs of Copilot. This file describes the setup for Claude. With Copilot, read [copilot.md](copilot.md) too before you go on.
 - **Optional parts:** worktree per agent, the code rules that fit the repo, gh guide. Recommend the first two, and the guide only if several people or machines work on the repo.
 - **An existing release system.** Version tags are a fixed part of the shared workflow: every merged pull request gets at least a PATCH, from GitHub Actions and never from Claude. Two systems would fight over the tags, so show what would be removed and ask. If the user wants to keep the old one, the workflow can only be ignored. Offer that, and install nothing if they don't want it either.
+- **Rust versions.** Ask about crates with another version and about the version of a Tauri app, as "Rust" below says.
+- **Line endings.** The scripts run on Linux and fail there with CRLF, which Git for Windows writes by default. If `.gitattributes` has no such rule yet, propose `* text=auto eol=lf`. If files are stored with CRLF, also ask whether to convert them to LF. Name them, or say how many there are, and say that open branches that touch them can get conflicts. They work as before if the user leaves them.
 - **Interview skills.** Before Claude works on an existing issue, it goes into plan mode and interviews the user, with two skills from the plugin `mattpocock-skills`. If it is missing, recommend it, and install it only if the user agrees: `claude plugin install mattpocock-skills@claude-plugins-official`. The workflow also works without it.
 - **Auto-update.** If it is off, ask whether to turn it on, and recommend it. Explain that Claude Code then downloads and runs new versions of this plugin without asking each time, and that this affects only the user's own computer. Ask once per run.
 - **What counts as breaking.** Propose a definition that fits: the public API for a library, saved data for an app or game, the interface and config for a command-line tool or service.
@@ -110,6 +114,8 @@ Work on `chore/<issue>-dev-workflow`, in a worktree if that part was chosen. If 
 | `stamp-version-cargo.sh` | `.github/scripts/stamp-version.sh` | version in `Cargo.toml` |
 | `rust.md`, `python.md`, `csharp-unity.md`, `tauri.md` | `.claude/rules/` | code rules, see below |
 
+`.gitattributes` in the root changes too; see "Line endings" below.
+
 - **Placeholders** look like `{{base}}`. Replace every one. `${{ … }}` in the workflow is GitHub's own syntax and stays.
 - **Optional blocks** run from `IF <name>` to `END <name>`. Keep the content of those that apply and delete the others. Always delete the marker lines.
 - **Plain wording:** the filled-in text must read as if it was written for this repo. Rewrap or reword around a placeholder where needed. Use realistic examples from the project.
@@ -130,6 +136,12 @@ With the `worktrees` part, add the worktree folder to `.claude/settings.json`, a
 ```
 
 Worktrees are outside the folder that a session starts in. Without this entry, Claude asks for permission at every step there. It takes effect once the user has merged it and accepted it in the trust dialog, so mention it in the plan and in the PR.
+
+### Line endings
+
+- Add `* text=auto eol=lf` to the root `.gitattributes`, or create the file. Put the line first: later lines win, so exceptions such as `*.png -text` or `*.bat text eol=crlf` stay in force. Replace an older `* text=auto`, and keep everything else.
+- If the user agreed to convert files, run `git add --renormalize .` and commit the result by itself. Before that, `git diff --cached --ignore-space-at-eol --stat` must print nothing, or more than line endings changed. Files that need CRLF, such as `*.bat` and `*.cmd`, get an exception first.
+- If the user declined the rule, add only `/.github/scripts/*.sh text eol=lf`.
 
 ### Auto-update
 
@@ -167,7 +179,7 @@ It is the user's own choice, so it never goes into the repo's `.claude/settings.
 | `code-rules` | the installed code rule files, such as `.claude/rules/rust.md` |
 | `product`, `audience` | what is versioned and who notices a change, such as "the game", "players" |
 | `breaking-definition`, `feature-definition` | one sentence and a list of concrete cases each |
-| `manifests`, `version-location` | files that get the version, and where a user can read it |
+| `manifests`, `version-location` | files that get the version, such as "every `Cargo.toml` and `Cargo.lock`", and where a user can read it |
 
 ### Optional blocks
 
@@ -195,6 +207,17 @@ It is the user's own choice, so it never goes into the repo's `.claude/settings.
 - For a manifest other than `Cargo.toml`, write a small `stamp-version.sh` that takes `vX.Y.Z` and updates the manifest and its lockfile.
 - With `versions-stamped`, the workflow pushes to the base branch. If that branch is protected, the push fails unless GitHub Actions may bypass the rule. Prefer `versions-tag-only` there.
 
+### Rust
+
+`stamp-version-cargo.sh` keeps one version for the whole repo. After each merge, it writes the new one into every crate that has the current version, into the path dependencies on those crates and into the lockfiles. It doesn't publish to crates.io, and it needs `cargo` on the runner, which `ubuntu-latest` has.
+
+- **Workspaces:** find every `Cargo.toml` with `git ls-files`, and the workspace each one belongs to with `cargo metadata --no-deps`. A repo can have several, such as a separate `src-tauri`, and packages outside of any. Fill in the list `workspaces` at the top of the script with their folders, such as `workspaces=(. app/src-tauri)`. The first one says what the current version is: from `[workspace.package]`, else from its root `[package]`, else the version that most crates share. Leave out a workspace only if it has a version of its own and uses no crate of the others.
+- **Crates with another version** stay as they are. List them and ask whether to set them to the repo's version once, so they move along from then on. If the user agrees, change the path dependencies on them and the lockfiles too. If two versions are equally common and nothing above decides, the user has to choose one, because the script fails otherwise.
+- **Version ranges:** the script stops at a path dependency on one of these crates with a range such as `version = ">=0.3, <0.5"`. Propose a single version there.
+- **Tauri:** a `version` in `tauri.conf.json`, `tauri.conf.json5` or `Tauri.toml` wins over the one in `Cargo.toml`, and the script doesn't change it, so the app would keep showing the old one. Also check the files for single platforms, such as `tauri.windows.conf.json`. Propose to remove the entry: Tauri then uses the version in `Cargo.toml`. Ask what to do instead of proposing that in two cases:
+  - **It is a path to a `package.json`.** That file holds the version then, and something else may rely on it.
+  - **The app is built for Android or iOS** (`gen/android` or `gen/apple` next to the config). Those builds don't use the version in `Cargo.toml`. Without the entry, each of them gets version 1.0, and on Android also the version code 1, which a phone refuses as an update of a higher one. If the entry goes, the mobile build has to pass the version, as in `tauri android build --config '{"version":"1.4.2"}'`.
+
 ## 7. Check, then open the pull request
 
 - No placeholder or marker is left. This must print nothing:
@@ -204,7 +227,8 @@ It is the user's own choice, so it never goes into the repo's `.claude/settings.
   ```
 
 - `bash .github/scripts/next-version.sh <latest tag> chore/1-x not-breaking` prints the expected version.
-- `stamp-version.sh` changes only version lines. Run it, check the diff and whether the package manager accepts the lockfile (`cargo metadata --locked`), then revert it.
+- `stamp-version.sh` changes only version lines. Commit first, then run it with the next version and look at the diff. The package manager has to accept the lockfile: for Rust, run `cargo metadata --locked --format-version 1` in every listed workspace. Then revert only the files that the script changed.
+- No installed file has CRLF. `git ls-files --eol <files>` shows `i/lf` for all of them, and `w/lf` too for the scripts.
 - With worktrees, `.claude/settings.json` is valid JSON and names the right folder.
 - Every workflow file that `git-workflow.md` names exists at that path.
 - Read the finished rules once from top to bottom: no contradictions, nothing that isn't true for this repo.
@@ -220,6 +244,13 @@ The repo already has the workflow. `git ls-files` shows whether its files are sh
 **The whole workflow in one file:** copies from older versions have no `starting-work.md` and `finishing-work.md`, and everything is in `git-workflow.md`. Propose the split as one improvement: less text loads in every session. To apply it, move each section to the file that has it in the templates, with the project's own changes, and add "What to read when". Sections that only the project has stay in `git-workflow.md`, unless they clearly belong to one step. Change the paths in `docs/versioning.md` and the pull request template too.
 
 If the user declines the split, the single file goes on working. Then put improvements from all three templates into the matching sections of that file, and leave out "What to read when" and every mention of the other two files.
+
+**Rust and line endings:** copies from older versions have a `stamp-version.sh` that handles only one shared version in the root `Cargo.toml`, and no rule for line endings. Look at the repo as step 2 and "Rust" say, and propose what applies, each as an improvement of its own:
+
+- the new script, with its list of workspaces. A script that the project wrote itself stays, unless the user wants to replace it
+- crates with another version, if there are any
+- the version in the Tauri config
+- the rule in `.gitattributes`, and converting files that are stored with CRLF
 
 Compare its files with the current templates. Differences are either adaptations to the project, which stay, or improvements in the template, which you propose with the reason, each as its own question. Install the approved ones through an issue and a PR, as the repo's rules say. If the files are ignored, change them directly instead.
 
