@@ -98,6 +98,26 @@ GitHub Issues are the backlog for both planned work and bugs.
 gh issue create --title "{{feature-title}}" --label enhancement --body-file <file>
 ```
 
+### Group issues that share context
+
+Every issue handled by itself reads its code and background from scratch. Issues that touch the same context cost fewer tokens each when they are done together, in one pull request. So when the user asks you to work on an issue ("work on issue 12") or on the backlog ("let's work on the issues"), look for such issues first, before you plan:
+
+1. **List all open issues** with `gh issue list --state open --limit 200 --json number,title,labels`. Open the body only where the title suggests a match, and don't read code for this: finding a group must cost less than it saves. Leave out issues that already have a branch or an open pull request.
+2. **Look for groups:** issues that change the same files or types, or need the same background. The same label or a similar title isn't enough. Keep a group small enough for one session and for a pull request that can be reviewed in one go. Features and fixes can share a group, but urgent and breaking issues stay separate.
+3. **Ask** with the interactive question tool, and never group without a yes. Name the issues and the context they share, and say so if a fix would have to wait for a feature in the same pull request.
+   - **One issue named:** look only for others that fit it, and offer to do it alone too.
+   - **Several issues named** ("work on 12 and 14"): don't search for more. If they share context, ask whether to do them in one pull request or separately. If they don't, say so and do them one after another.
+   - **The backlog:** show all groups and the issues left over in one overview, suggest which to start with, and let the user pick. Start only that one.
+
+   If nothing fits together, don't ask about grouping; say so in one line and carry on.
+
+A request for a new change that has no issue yet starts without this search.
+
+A group is then handled like one issue: one branch, one pull request, and one interview and plan with a section for each issue. Being in a group settles nothing about an issue, so ask about every decision it leaves open. The issues themselves stay as they are: don't merge, rewrite or refile them.
+
+- **An issue turns out much bigger than planned, or is blocked:** drop it from the group without asking and finish the others. Leave it open with a comment on what you found, and explain it in the plan review.
+- **The pull request is open:** if the user picked the group from the backlog, name the next one and wait. If it needs other context, suggest a fresh session for it, because that is cheaper.
+
 ### Plan before you start
 
 Issues are often too vague to build from. When you are told to work on an existing issue ("address issue 12"), go into plan mode and interview the user until there is a plan, without being asked to and even if the issue looks simple. Skip this only if the user says so, or if you filed the issue in this conversation for a change you had already discussed.
@@ -168,12 +188,12 @@ Name new branches `<type>/<issue>-<kebab-case-summary>`:
 - `chore/<n>-...`: tooling, settings, generated files, dependencies
 - `docs/<n>-...`: documentation only
 
-Branch from `{{base}}` once it is up to date; see "Before you start" above. One branch per issue.
+Branch from `{{base}}` once it is up to date; see "Before you start" above. One branch per issue, or per group the user agreed to; see "Group issues that share context" above. A group's branch carries the number of its main issue: the one the user named, or the biggest if they named several or none. Its type is `feature` if any issue in the group is one.
 
 <!-- IF worktrees -->
 ### Worktrees
 
-Work on every issue in its own git worktree on a new branch. The main checkout stays on `{{base}}`, so it is always clean to branch from, and several issues can be in progress at once.
+Work on every issue, or group of issues, in its own git worktree on a new branch. The main checkout stays on `{{base}}`, so it is always clean to branch from, and several issues can be in progress at once.
 
 - Worktrees live next to the main checkout, in `{{repo-dir}}.wt/`, named after the branch without its type:
 
@@ -183,7 +203,7 @@ Work on every issue in its own git worktree on a new branch. The main checkout s
   ```
 
 - **Always deploy a new agent to a new worktree,** one agent per worktree, even when only one issue is in progress. The main session creates the issue, the branch and the worktree, then starts the agent and stays in the main checkout to coordinate. An agent that was deployed to a worktree does the work itself and doesn't deploy another one.
-- Tell the agent the path of its worktree, the issue number and the decisions already made, because it starts without the conversation. It must not edit anything outside its worktree: two agents in one checkout overwrite each other's files and commit each other's changes.
+- Tell the agent the path of its worktree, the issue number, or all of them for a group, and the decisions already made, because it starts without the conversation. It must not edit anything outside its worktree: two agents in one checkout overwrite each other's files and commit each other's changes.
 <!-- IF ignored -->
 - **The rules aren't in a worktree,** because they aren't in git. Give the agent the full path of `.claude/rules/` in the main checkout, and tell it to read `git-workflow.md` and the code rules that fit its files there before it starts. It must not copy them into its worktree.
 <!-- END ignored -->
@@ -252,7 +272,7 @@ Be honest and brief: a skipped step or a failed check belongs here even if the P
   - **Changes:** bullets by file or area.
   - **How it was tested:** {{test-evidence}}, and what wasn't tested.
   - **Plan review:** only for a signed-off plan; see "Plan review" above.
-  - **`Closes #N`:** links the issue.
+  - **`Closes #N`:** links the issue. For a group, write one line per finished issue, each with its own `Closes`, because GitHub only closes the first one in `Closes #1, #2`.
 
   The body becomes the commit body on `{{base}}`, so write it for someone reading `git log` a year from now.
 <!-- IF shared -->
@@ -269,6 +289,7 @@ gh pr create --base {{base}} --title "{{feature-title}}" --body-file <file>
 If you are Copilot working on GitHub instead of on the user's computer, these points replace the rules above:
 
 - **Branch:** stay on the `copilot/...` branch you were given. Don't create or rename a branch, and don't create a worktree. Skip the check in "Before you start": your branch already comes from GitHub.
+- **No grouping:** work only on the issue you were given.
 - **No interview and no approval:** nobody is there to answer. Where the issue leaves a decision open, pick the most sensible option and build it. List every such decision under **Assumptions** in the PR body, with the reason, so the user can object in the review.
 - **Always write `Closes #N`.** Your branch name doesn't say what kind of change it is, so the version comes from the label of that issue: `enhancement` is a feature, everything else a patch.
 - **Findings:** if you can't create an issue, list the finding in the PR body.
