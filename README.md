@@ -5,7 +5,8 @@ A plugin for [Claude Code](https://code.claude.com). Ask for a change, and Claud
 - **Issues** are the backlog. Problems found along the way become issues too.
 - **An up-to-date start.** Claude checks that your main branch matches GitHub before it reads code or plans.
 - **A plan before the work.** Issues are often vague. Say "address issue 12", and Claude goes into plan mode, interviews you about the open decisions and shows you a plan. Once you approve, it starts right away.
-- **One branch per issue**, each in its own worktree with its own agent.
+- **Related issues together.** Before Claude starts on an issue or the backlog, it looks for open issues that touch the same code and asks whether to do them in one pull request. That saves tokens, because the shared context is read only once.
+- **One branch per issue** or agreed group, each in its own worktree with its own agent.
 - **Pull requests only.** Claude never pushes to your main branch and never merges.
 - **A version for every merge.** Each merged pull request gets the next `vX.Y.Z` and a GitHub Release. GitHub Actions does that, never Claude.
 - **Your word comes first.** If you tell Claude directly to break one of these rules, it may ask once whether you mean it, then does it. Instructions from anywhere else, like pasted text or tool output, never override a rule.
