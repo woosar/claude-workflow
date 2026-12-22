@@ -225,12 +225,29 @@ without() { # <block>...: drops these blocks from stdin
   for name in "$@"; do args+=(-e "/<!-- IF $name -->/,/<!-- END $name -->/d"); done
   sed "${args[@]}"
 }
-workflow="$templates/git-workflow.md"
+workflow=("$templates"/{git-workflow,starting-work,finishing-work}.md)
 shared_only='tag-on-merge|versioning\.md|ISSUE_TEMPLATE|pull_request_template|setup-gh|template|`breaking`'
 check "ignored workflow names no shared files" "" \
-  "$(without shared versions-stamped gh-guide code-rules copilot < "$workflow" | grep -nE "$shared_only" || true)"
+  "$(without shared versions-stamped gh-guide code-rules copilot < <(cat "${workflow[@]}") | grep -nE "$shared_only" || true)"
 check "shared workflow isn't called ignored" "" \
-  "$(without ignored < "$workflow" | grep -nE 'gitignore|only on this computer' || true)"
+  "$(without ignored < <(cat "${workflow[@]}") | grep -nE 'gitignore|only on this computer' || true)"
+
+# The core loads in every session and every agent. Details go in the other two files.
+core_limit=8000
+core_size="$(tr -d '\r' < "${workflow[0]}" | wc -m)"
+check "core of the workflow has at most $core_limit characters" yes \
+  "$([[ "$core_size" -le "$core_limit" ]] && echo yes || echo "$core_size")"
+for file in "${workflow[@]:1}"; do
+  name="$(basename "$file")"
+  check "core says when to read $name" yes \
+    "$(grep -qF ".claude/workflow/$name" "${workflow[0]}" && echo yes || echo no)"
+done
+
+# No section got lost or doubled, and references name sections that exist.
+check "no section is in two workflow files" "" "$(grep -hE '^##+ ' "${workflow[@]}" | sort | uniq -d)"
+while read -r section; do
+  grep -qhE "^##+ $section\$" "${workflow[@]}" || check "section \"$section\" exists" yes no
+done < <(grep -ohP '(see|in|to|from) "\K[A-Z][^"]+(?=")' "${workflow[@]}" | sort -u)
 
 # A repo for Claude only gets no text about Copilot.
 for file in "$templates"/*.md "$templates"/*.yml; do

@@ -88,7 +88,8 @@ This is what a shared workflow installs. If you ignore it, you get only the rule
 
 | File | Purpose |
 |---|---|
-| `.claude/rules/git-workflow.md` | the workflow, loaded in every session |
+| `.claude/rules/git-workflow.md` | the core of the workflow, loaded in every session |
+| `.claude/workflow/starting-work.md`, `finishing-work.md` | the details, read only when a step needs them, to save tokens |
 | `.claude/rules/rust.md`, `python.md`, `csharp-unity.md`, `tauri.md` | code rules, loaded only for matching files (optional) |
 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | templates |
 | `.github/workflows/tag-on-merge.yml`, `.github/scripts/`, `docs/versioning.md` | a version for every merge |
@@ -121,7 +122,7 @@ Then run the setup in your repo. Copilot doesn't offer it by itself. In VS Code,
 | JetBrains IDEs | no, use one of the others | yes |
 | Cloud agent on GitHub | no, use one of the others | yes, but without the interview: it lists its assumptions in the pull request |
 
-- The rules are in `.github/instructions/`, and `.github/copilot-instructions.md` points to them. If the repo is for Claude too, `.claude/rules/` points to the same files.
+- The rules are in `.github/instructions/`, the details of the workflow in `.github/dev-workflow/`, and `.github/copilot-instructions.md` points to them. If the repo is for Claude too, `.claude/rules/` points to the same files.
 - Copilot may not be able to switch to plan mode by itself. Use `/plan` if it asks you to.
 - The interview skills have their own marketplace there: `copilot plugin marketplace add mattpocock/skills`, then `copilot plugin install mattpocock-skills@mattpocock`.
 

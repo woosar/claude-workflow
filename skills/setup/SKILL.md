@@ -9,7 +9,10 @@ Install an adapted copy of the workflow in the current repo. Claude loads it in 
 
 The user decides whether the copy is **shared** or **ignored**. Shared means that it is committed: the repo owns it, and changes to it are reviewed like any other change. Ignored means that it exists only on the user's computer, and the only thing other people see is an entry in `.gitignore`. This file describes the shared setup, and [ignored.md](ignored.md) says what is different when it is ignored.
 
-The templates are in [templates/](templates/) next to this file. [templates/git-workflow.md](templates/git-workflow.md) is the workflow itself. Read it first.
+The templates are in [templates/](templates/) next to this file. The workflow itself is in three of them. Read them first:
+
+- [templates/git-workflow.md](templates/git-workflow.md) is the core. It loads in every session and every agent, so it holds only what always applies, and says when to read the other two.
+- [templates/starting-work.md](templates/starting-work.md) and [templates/finishing-work.md](templates/finishing-work.md) hold the details. They go in a folder that nothing loads from by itself, and are read at the step that needs them.
 
 ## How to ask
 
@@ -97,6 +100,7 @@ Work on `chore/<issue>-dev-workflow`, in a worktree if that part was chosen. If 
 | Template | Goes to | When |
 |---|---|---|
 | `git-workflow.md` | `.claude/rules/git-workflow.md` | always |
+| `starting-work.md`, `finishing-work.md` | `.claude/workflow/`, never `.claude/rules/`, where they would load in every session | always |
 | `bug.md`, `feature.md` | `.github/ISSUE_TEMPLATE/` | always |
 | `pull_request_template.md` | `.github/` | always |
 | `setup-gh.md` | `docs/` | gh guide |
@@ -196,12 +200,13 @@ It is the user's own choice, so it never goes into the repo's `.claude/settings.
 - No placeholder or marker is left. This must print nothing:
 
   ```sh
-  grep -rnP '(?<!\$)\{\{|(<!--|#) (IF|END) ' .claude/rules/git-workflow.md .github docs/versioning.md docs/setup-gh.md
+  grep -rnP '(?<!\$)\{\{|(<!--|#) (IF|END) ' .claude/rules/git-workflow.md .claude/workflow .github docs/versioning.md docs/setup-gh.md
   ```
 
 - `bash .github/scripts/next-version.sh <latest tag> chore/1-x not-breaking` prints the expected version.
 - `stamp-version.sh` changes only version lines. Run it, check the diff and whether the package manager accepts the lockfile (`cargo metadata --locked`), then revert it.
 - With worktrees, `.claude/settings.json` is valid JSON and names the right folder.
+- Every workflow file that `git-workflow.md` names exists at that path.
 - Read the finished rules once from top to bottom: no contradictions, nothing that isn't true for this repo.
 
 Commit, push and open the PR with the new template. Merging is the user's step. Tell them that the merge should create the first version tag, and what is left to do afterwards, such as turning off a replaced hook in their clone. Never create the tag yourself if it doesn't appear: look at the workflow run instead.
@@ -211,6 +216,10 @@ Commit, push and open the PR with the new template. Merging is the user's step. 
 `/dev-workflow:update` is the short way: it updates the plugin too and asks for approval only once. Running this setup again keeps working.
 
 The repo already has the workflow. `git ls-files` shows whether its files are shared, and `git check-ignore` whether they are ignored. Keep it that way, but mention that it can be switched. If the user wants that, follow "Switching" in [ignored.md](ignored.md).
+
+**The whole workflow in one file:** copies from older versions have no `starting-work.md` and `finishing-work.md`, and everything is in `git-workflow.md`. Propose the split as one improvement: less text loads in every session. To apply it, move each section to the file that has it in the templates, with the project's own changes, and add "What to read when". Sections that only the project has stay in `git-workflow.md`, unless they clearly belong to one step. Change the paths in `docs/versioning.md` and the pull request template too.
+
+If the user declines the split, the single file goes on working. Then put improvements from all three templates into the matching sections of that file, and leave out "What to read when" and every mention of the other two files.
 
 Compare its files with the current templates. Differences are either adaptations to the project, which stay, or improvements in the template, which you propose with the reason, each as its own question. Install the approved ones through an issue and a PR, as the repo's rules say. If the files are ignored, change them directly instead.
 

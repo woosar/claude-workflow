@@ -14,7 +14,7 @@
 
 ## Plan review
 
-<!-- Only for PRs that carry out a signed-off plan; delete this section otherwise. See skills/setup/templates/git-workflow.md. -->
+<!-- Only for PRs that carry out a signed-off plan; delete this section otherwise. See skills/setup/templates/finishing-work.md. -->
 
 - **Result vs. plan:** 
 - **What went wrong:** 

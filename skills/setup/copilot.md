@@ -9,6 +9,7 @@ Copilot reads `.github/instructions/*.instructions.md`, and not `.claude/rules/`
 | Template | Copilot only, or both |
 |---|---|
 | `git-workflow.md` | `.github/instructions/git-workflow.instructions.md` |
+| `starting-work.md`, `finishing-work.md` | `.github/dev-workflow/`, with the same names |
 | `rust.md`, `python.md`, `csharp-unity.md`, `tauri.md` | `.github/instructions/<name>.instructions.md` |
 
 Everything else goes where `SKILL.md` says. Keep the blocks `copilot`, and delete the blocks `claude-only`.
@@ -29,7 +30,8 @@ Everything else goes where `SKILL.md` says. Keep the blocks `copilot`, and delet
   Read `.github/instructions/git-workflow.instructions.md` and follow it before you work on an issue, change anything, or run `git` or `gh`.
   ```
 
-- **Paths in the other files:** `docs/versioning.md` and `.github/pull_request_template.md` mention `.claude/rules/git-workflow.md`, and the placeholder `code-rules` lists rule files. Use the paths from the table there.
+- **`.github/dev-workflow/`** holds plain files without frontmatter, which Copilot reads only when the workflow says so. Don't confuse it with `.github/workflows/`, which belongs to GitHub Actions.
+- **Paths in the other files:** the workflow files, `docs/versioning.md` and `.github/pull_request_template.md` mention `.claude/workflow/`, the workflow files also call the first one `git-workflow.md`, and the placeholder `code-rules` lists rule files. Use the paths from the table there.
 
 ## Copilot only
 
@@ -52,6 +54,7 @@ Everything else goes where `SKILL.md` says. Keep the blocks `copilot`, and delet
     @../../.github/instructions/git-workflow.instructions.md
     ```
 
+  - **`starting-work.md` and `finishing-work.md`:** no pointer. The workflow names their path in `.github/dev-workflow/`.
   - **Code rules:** the `paths` from the template and one sentence. Don't use an import here: Claude loads imported files right away and ignores `paths`, so every code rule would be in every session.
 
     ```markdown
@@ -81,7 +84,7 @@ Everything else goes where `SKILL.md` says. Keep the blocks `copilot`, and delet
 
 ## Adding Copilot to a repo that has the workflow for Claude
 
-Move each file from `.claude/rules/` that came from this setup to its place in `.github/instructions/` with `git mv`, so the project's own adaptations stay. Change the frontmatter, add the `copilot` blocks from the templates, and leave a pointer behind. Add the `copilot` blocks to `tag-on-merge.yml` and `docs/versioning.md` too, and install the current `next-version.sh`.
+Move each file from `.claude/rules/` that came from this setup to its place in `.github/instructions/`, and the files from `.claude/workflow/` to `.github/dev-workflow/`, with `git mv`, so the project's own adaptations stay. Change the frontmatter, add the `copilot` blocks from the templates, change the paths that they mention, and leave a pointer behind in `.claude/rules/`. Add the `copilot` blocks to `tag-on-merge.yml` and `docs/versioning.md` too, and install the current `next-version.sh`.
 
 To add Claude to a repo that is set up for Copilot only, do the reverse for the wording: take Claude's steps from the template, and add the pointers, `CLAUDE.md` and `.claude/settings.json`.
 
@@ -89,5 +92,6 @@ To add Claude to a repo that is set up for Copilot only, do the reverse for the 
 
 - The check for leftover placeholders in `SKILL.md` covers `.github/` too. Leave out the files that don't exist.
 - Every `applyTo` is one string without braces, and it matches the same files as `paths` in the template.
+- Nothing mentions `.claude/workflow` any more, and both files are in `.github/dev-workflow/`.
 - With both: every pointer leads to an existing file, and no rule text is left in `.claude/rules/`.
 - `bash .github/scripts/next-version.sh v1.4.2 copilot/x not-breaking feature` prints `v1.5.0`.

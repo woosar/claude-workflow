@@ -13,6 +13,7 @@ Read this only when the user wants the workflow ignored. The files then exist on
 | What | Goes to |
 |---|---|
 | `git-workflow.md` | `.claude/rules/git-workflow.md` |
+| `starting-work.md`, `finishing-work.md` | `.claude/workflow/` |
 | chosen code rules | `.claude/rules/` |
 | access to the worktree folder, with the `worktrees` part | `.claude/settings.local.json`, with the same content that `SKILL.md` shows for `.claude/settings.json` |
 
@@ -28,7 +29,7 @@ Write these files straight into the main checkout, not into a worktree, and keep
 
 ## The entry in `.gitignore`
 
-- If git tracks nothing in `.claude/`, one line is enough: `.claude/`. Otherwise list only the installed files, such as `/.claude/rules/git-workflow.md`, so the tracked ones and new shared ones are not affected.
+- If git tracks nothing in `.claude/`, one line is enough: `.claude/`. Otherwise list only the installed files, such as `/.claude/rules/git-workflow.md` and `/.claude/workflow/`, so the tracked ones and new shared ones are not affected.
 - Skip this if `git check-ignore` already matches every installed file. There is nothing to commit then.
 - The entry gets in through an issue and a pull request like any other change, on a branch from the base branch. Keep the wording neutral, such as "Ignore local Claude settings", and don't describe the workflow there: for everyone else it is one line in `.gitignore`.
 - Until that is merged and pulled, `git status` shows the files in the main checkout as untracked. Tell the user not to commit them.
@@ -37,18 +38,18 @@ Write these files straight into the main checkout, not into a worktree, and keep
 
 [copilot.md](copilot.md) says where the files go. In addition:
 
-- List each installed file in `.github/instructions/` in `.gitignore`. Never ignore `.github/` or the whole folder.
+- List each installed file in `.github/instructions/` and `.github/dev-workflow/` in `.gitignore`. Never ignore `.github/` or the whole folder.
 - `.github/copilot-instructions.md`: if it doesn't exist, create it and ignore it too. If it is in git, leave it alone, and tell the user to ask Copilot to read the workflow file when they start on an issue.
-- In the installed workflow, change the path in the worktree section to `.github/instructions/`. Delete the section "Copilot cloud agent" and the point that refers to it: that agent only sees what is in git.
+- In the installed workflow, change the paths in the worktree section to `.github/instructions/` and `.github/dev-workflow/`. Delete the section "Copilot cloud agent" and the point that refers to it: that agent only sees what is in git.
 - Ask the user to check in a new Copilot session that it knows the rules, because they are in ignored files.
 
 ## Check
 
-- No placeholder or marker is left, and nothing points to a file that isn't there. Both must print nothing. With Copilot, check the files in `.github/instructions/` instead:
+- No placeholder or marker is left, and nothing points to a file that isn't there. Both must print nothing. With Copilot, check the files in `.github/instructions/` and `.github/dev-workflow/` instead:
 
   ```sh
-  grep -nP '(?<!\$)\{\{|<!-- (IF|END) ' .claude/rules/git-workflow.md
-  grep -nE 'tag-on-merge|versioning\.md|setup-gh' .claude/rules/git-workflow.md
+  grep -rnP '(?<!\$)\{\{|<!-- (IF|END) ' .claude/rules/git-workflow.md .claude/workflow
+  grep -rnE 'tag-on-merge|versioning\.md|setup-gh' .claude/rules/git-workflow.md .claude/workflow
   ```
 
 - `git check-ignore <file>` prints every installed file, with the new `.gitignore` in place. Check it in the branch's worktree or checkout: the files don't have to exist there.
@@ -65,7 +66,7 @@ Then tell the user:
 ### From shared to ignored
 
 1. Show what gets removed from the repo: every file that came from the setup, the section in `CLAUDE.md` and the worktree folder in `.claude/settings.json`. Say that merges no longer create version tags or releases, and that everyone else loses the workflow too. If the user wants to keep some of it for the others, such as the issue templates, leave that in git and let the rules describe it. Labels and repo settings stay as they are.
-2. Copy the rule files to a folder outside the repo and adapt the copies there as described above, so the project's own changes stay. Don't touch the originals in the main checkout yet.
+2. Copy the rule files and the workflow folder to a folder outside the repo and adapt the copies there as described above, so the project's own changes stay. Don't touch the originals in the main checkout yet.
 3. Remove the files and add the entry in `.gitignore` through one issue and one pull request, following the rules that still apply.
 4. **The files disappear from the main checkout when the user pulls the merge,** because git deletes what it no longer tracks. Tell them where the copies are and to come back after the merge. Then pull, put the copies in place and check them.
 
@@ -73,4 +74,4 @@ Switching to an older branch that still has the files replaces the ignored ones,
 
 ### From ignored to shared
 
-Do the setup in `SKILL.md` from step 1, including the questions that were skipped. Use the installed rule files as the starting point instead of the templates, so the project's own changes stay, and add the `shared` blocks in place of the `ignored` ones. The pull request also removes the entry from `.gitignore`. Keep a copy of the local files until it is merged and pulled: the merged version replaces them. Afterwards, remove the worktree folder from `.claude/settings.local.json`, because `.claude/settings.json` has it now.
+Do the setup in `SKILL.md` from step 1, including the questions that were skipped. Use the installed rule and workflow files as the starting point instead of the templates, so the project's own changes stay, and add the `shared` blocks in place of the `ignored` ones. The pull request also removes the entry from `.gitignore`. Keep a copy of the local files until it is merged and pulled: the merged version replaces them. Afterwards, remove the worktree folder from `.claude/settings.local.json`, because `.claude/settings.json` has it now.
