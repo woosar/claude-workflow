@@ -43,6 +43,8 @@ Read `update/SKILL.md` there. If it differs from this file, follow it instead, f
   If that version still has the whole workflow in `git-workflow.md`, compare it with the three current files together. Text that only moved is not new. The split itself is one item of the list, and not an optional one: "Updating" says how to apply it, and what to do if the user leaves it out.
 - **No version, or the download fails:** compare the copy with the new templates and judge which differences are improvements, as "Updating" says.
 
+The repo's answers on branch names and version tags stay. Read them from its files, as "Updating" says, take only the template blocks that fit them, and don't ask about them. Running the setup again is the way to change them.
+
 Leave out what doesn't apply to this repo, what it already has, and changes to parts that the project dropped on purpose. New optional parts and code rules that fit are optional items. So are adding the other assistant and turning on auto-update, which "Updating" would ask about separately.
 
 If nothing is new apart from optional items the user could have had before, say that the repo is up to date, name those in one line, and change nothing, not even the version line.

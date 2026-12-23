@@ -66,7 +66,7 @@ TEXT
 fi
 
 cat <<TEXT
-The dev-workflow plugin is installed, but $owner/$name is not set up for it yet. The setup is done once per repo, through a pull request: after that Claude takes every change from issue to pull request on its own, and GitHub Actions tags a version after each merge.
+The dev-workflow plugin is installed, but $owner/$name is not set up for it yet. The setup is done once per repo, through a pull request: after that Claude takes every change from issue to pull request on its own. If the user wants, GitHub Actions also tags a version after each merge.
 
 The user wants to be offered this setup once per repo. The offer belongs at the end of the first reply, after whatever they asked for, as one short question. This is the only session that gets this note, so nothing has to be recorded.
 

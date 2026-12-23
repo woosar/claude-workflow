@@ -26,7 +26,7 @@ Start with one prompt for the name, the visibility, the description and, if need
 - **Owner:** only if `gh api user/orgs --jq '.[].login'` lists organizations. Otherwise it is the user's own account.
 - **Description:** propose one sentence, or none. The user can type their own. It is as visible as the repo.
 - **Base branch:** keep the branch that the repo has, and never rename it. Ask only if there are several candidates, or no commits yet. Recommend `main` then.
-- **Other branches and tags:** if there are any, ask which of them to push too. Recommend the `v*` tags, because the version tags count on from them.
+- **Other branches and tags:** if there are any, ask which of them to push too. Recommend the `v*` tags, because new version tags count on from them.
 
 Check the name with `gh repo view <owner>/<name>`. If it finds a repo, don't push to it. Ask whether that is this project, which then only needs the remote, or whether the user wants another name. Only "Could not resolve to a Repository" means that the name is free.
 

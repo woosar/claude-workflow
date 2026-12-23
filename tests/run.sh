@@ -31,6 +31,9 @@ check "no type, no issue"          v1.4.3 "$(next v1.4.2 copilot/x not-breaking 
 check "no type, breaking"          v2.0.0 "$(next v1.4.2 copilot/x breaking feature)"
 check "branch type beats the issue" v1.4.3 "$(next v1.4.2 fix/1-x not-breaking feature)"
 check "feature branch, no issue"   v1.5.0 "$(next v1.4.2 feature/1-x not-breaking "")"
+check "no branch, feature issue"   v1.5.0 "$(next v1.4.2 "" not-breaking feature)"
+check "no branch, other issue"     v1.4.3 "$(next v1.4.2 "" not-breaking "")"
+check "no branch, breaking"        v2.0.0 "$(next v1.4.2 "" breaking "")"
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
@@ -507,15 +510,54 @@ done
 # Ignored, the workflow names nothing that is only installed when it is shared.
 without() { # <block>...: drops these blocks from stdin
   local args=() name
-  for name in "$@"; do args+=(-e "/<!-- IF $name -->/,/<!-- END $name -->/d"); done
-  sed "${args[@]}"
+  for name in "$@"; do args+=(-e "/(<!--|#) IF $name( -->)?\r?$/,/(<!--|#) END $name( -->)?\r?$/d"); done
+  sed -E "${args[@]}"
 }
 workflow=("$templates"/{git-workflow,starting-work,finishing-work}.md)
 shared_only='tag-on-merge|versioning\.md|ISSUE_TEMPLATE|pull_request_template|setup-gh|template|`breaking`'
 check "ignored workflow names no shared files" "" \
-  "$(without shared versions-stamped gh-guide code-rules copilot < <(cat "${workflow[@]}") | grep -nE "$shared_only" || true)"
+  "$(without shared tags versions-stamped gh-guide code-rules copilot < <(cat "${workflow[@]}") | grep -nE "$shared_only" || true)"
 check "shared workflow isn't called ignored" "" \
   "$(without ignored < <(cat "${workflow[@]}") | grep -nE 'gitignore|only on this computer' || true)"
+
+# Without version tags, nothing about versions is installed or mentioned.
+check "without version tags, nothing mentions them" "" \
+  "$(without tags versions-stamped ignored < <(cat "${workflow[@]}" "$templates"/{bug,feature,pull_request_template}.md) \
+    | grep -nE 'tag-on-merge|next-version|versioning\.md|`breaking`|\*\*Version|the version comes' || true)"
+for drop in tags no-tags; do
+  check "one rule about tagging by hand without $drop" 1 \
+    "$(without $drop < "${workflow[0]}" | grep -c '^- Never create, move or delete version tags')"
+done
+
+# The team's own branch names: no text about the types, and the other way round.
+check "own branch names, no branch types" "" \
+  "$(without branch-types < <(cat "${workflow[@]}" "$templates/versioning.md") \
+    | grep -nE '<type>|branch type|Branch type|`(fix|chore|docs)/(`|\.|<)' || true)"
+check "branch types, no own branch names" "" \
+  "$(without own-branch-names < <(cat "${workflow[@]}" "$templates/versioning.md") | grep -n 'branch-scheme' || true)"
+
+# tag-on-merge.yml for each kind of branch names and assistant
+tag_steps() { # <block>...: what the workflow without these blocks says about the type
+  without "$@" < "$templates/tag-on-merge.yml" \
+    | grep -oE 'issues: read|name: Read the type.*|ISSUE_TYPE: .*|next-version\.sh ".*"' | sed 's/)"$//'
+}
+issue_steps='issues: read
+name: Read the type of the closed issue
+ISSUE_TYPE: ${{ steps.issue.outputs.type }}'
+from_branch='next-version.sh "$latest" "$head_ref" "$breaking"'
+check "branch types" "$from_branch" "$(tag_steps own-branch-names issue-type copilot)"
+check "branch types with Copilot" "$issue_steps
+$from_branch \"\$ISSUE_TYPE\"" "$(tag_steps own-branch-names claude-only)"
+for assistant in claude-only copilot; do
+  check "own branch names never pass the branch, without $assistant" "$issue_steps
+next-version.sh \"\$latest\" \"\" \"\$breaking\" \"\$ISSUE_TYPE\"" "$(tag_steps branch-types "$assistant")"
+done
+
+# These parts are installed whatever the user answers, so they are in no optional block.
+always="$(without $(grep -hoP '<!-- IF \K[a-z0-9.-]+' "${workflow[@]}" | sort -u) < <(cat "${workflow[@]}"))"
+for section in "## Issues" "### Plan before you start" "## Findings along the way" "## Plan review" "## Pull requests"; do
+  check "\"$section\" is always installed" 1 "$(grep -cxF "$section" <<< "$always" || true)"
+done
 
 # The core loads in every session and every agent. Details go in the other two files.
 core_limit=8000
