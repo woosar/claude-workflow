@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Prints the next version tag for a merged pull request.
-# Usage: next-version.sh <latest tag or empty> <head branch> <breaking|not-breaking> [issue type]
+# Usage: next-version.sh <latest tag or empty> <head branch or empty> <breaking|not-breaking> [issue type]
 # The issue type only counts for a branch without a type. "feature" bumps MINOR.
+# Repos with branch names of their own pass no branch, so only the issue counts.
 # Rules: docs/versioning.md
 set -euo pipefail
 

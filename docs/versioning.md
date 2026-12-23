@@ -47,7 +47,7 @@ The plugin can do something new, and everything that worked before still works.
 
 The same product, just more correct or polished: bug fixes, performance work, refactors, tooling, dependencies and documentation.
 
-When a pull request does several things, the biggest bump wins: a feature branch that also breaks something gets the `breaking` label.
+When a pull request does several things, the biggest bump wins: a feature that also breaks something gets the `breaking` label.
 
 ## 0.x: before the first stable release
 

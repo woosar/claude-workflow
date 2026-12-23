@@ -4,11 +4,17 @@ Every pull request merged into `{{base}}` gets a version tag `vMAJOR.MINOR.PATCH
 
 ## How the bump is chosen
 
+<!-- IF branch-types -->
 The workflow reads the merged pull request's branch type and its labels:
+<!-- END branch-types -->
+<!-- IF own-branch-names -->
+The workflow reads the labels of the merged pull request and of the issue that it closes:
+<!-- END own-branch-names -->
 
 | Pull request | Bump | Example |
 |---|---|---|
 | Has the `breaking` label | MAJOR (MINOR while on 0.x, see below) | `v1.4.2` → `v2.0.0` |
+<!-- IF branch-types -->
 | Branch `feature/...` | MINOR | `v1.4.2` → `v1.5.0` |
 <!-- IF copilot -->
 | No type prefix, such as `copilot/...`, and closes an issue with the `enhancement` label | MINOR | `v1.4.2` → `v1.5.0` |
@@ -17,6 +23,11 @@ The workflow reads the merged pull request's branch type and its labels:
 <!-- IF claude-only -->
 | Branch `fix/...`, `chore/...`, `docs/...`, or no type prefix | PATCH | `v1.4.2` → `v1.4.3` |
 <!-- END claude-only -->
+<!-- END branch-types -->
+<!-- IF own-branch-names -->
+| Closes an issue with the `enhancement` label | MINOR | `v1.4.2` → `v1.5.0` |
+| Any other pull request | PATCH | `v1.4.2` → `v1.4.3` |
+<!-- END own-branch-names -->
 
 - The tag message is the PR title, and the Release notes are the PR body, so the pull request template does double duty as the changelog.
 <!-- IF versions-tag-only -->
@@ -25,16 +36,31 @@ The workflow reads the merged pull request's branch type and its labels:
 <!-- IF versions-stamped -->
 - Before tagging, the workflow writes the version into {{manifests}} and commits that to `{{base}}` as `Release vX.Y.Z`. The tag goes on that commit. Never change these versions by hand or on a branch.
 <!-- END versions-stamped -->
+<!-- IF branch-types -->
 <!-- IF copilot -->
 - The issue's label only counts when the branch has no type. If the workflow can't read it, the pull request is a PATCH.
 <!-- END copilot -->
+<!-- END branch-types -->
+<!-- IF own-branch-names -->
+- The branch name never counts, not even if it starts with `feature/`. If the workflow can't read the issue's label, the pull request is a PATCH.
+<!-- END own-branch-names -->
 - The bump logic lives in `.github/scripts/next-version.sh`, which you can run locally:
 
   ```sh
+<!-- IF branch-types -->
   bash .github/scripts/next-version.sh v0.3.1 {{feature-branch}} not-breaking   # v0.4.0
+<!-- END branch-types -->
+<!-- IF own-branch-names -->
+  bash .github/scripts/next-version.sh v0.3.1 "" not-breaking feature   # v0.4.0
+<!-- END own-branch-names -->
   ```
 
+<!-- IF branch-types -->
 The branch type says what kind of change it is. That is why the type in the branch name matters (see `.claude/workflow/starting-work.md`): a feature on a `fix/` branch ships as a patch.
+<!-- END branch-types -->
+<!-- IF own-branch-names -->
+The issue's type label says what kind of change it is. That is why the label and `Closes #N` in the pull request matter (see `.claude/workflow/starting-work.md`): a feature whose issue has the label `bug` ships as a patch.
+<!-- END own-branch-names -->
 
 ## What each bump means
 
@@ -46,15 +72,25 @@ Versions describe {{product}} **as {{audience}} see it**, not the code. A huge r
 
 If a migration or a fallback keeps the old state or usage working, it isn't breaking. That is usually the better choice.
 
+<!-- IF branch-types -->
 ### MINOR: feature (`feature/` branch)
+<!-- END branch-types -->
+<!-- IF own-branch-names -->
+### MINOR: feature (`enhancement` label on the issue)
+<!-- END own-branch-names -->
 
 {{feature-definition}}
 
+<!-- IF branch-types -->
 ### PATCH: everything else (`fix/`, `chore/`, `docs/`)
+<!-- END branch-types -->
+<!-- IF own-branch-names -->
+### PATCH: everything else
+<!-- END own-branch-names -->
 
 The same product, just more correct or polished: bug fixes, performance work, refactors, tooling, dependencies and documentation.
 
-When a pull request does several things, the biggest bump wins: a feature branch that also breaks something gets the `breaking` label.
+When a pull request does several things, the biggest bump wins: a feature that also breaks something gets the `breaking` label.
 
 <!-- IF pre-1.0 -->
 ## 0.x: before the first stable release

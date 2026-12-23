@@ -55,9 +55,14 @@ Be honest and brief: a skipped step or a failed check belongs here even if the P
   - **`Closes #N`:** links the issue. For a group, write one line per finished issue, each with its own `Closes`, because GitHub only closes the first one in `Closes #1, #2`.
 
   The body becomes the commit body on `{{base}}`, so write it for someone reading `git log` a year from now.
-<!-- IF shared -->
+<!-- IF tags -->
+<!-- IF branch-types -->
 - **Version:** merging tags `{{base}}` with the next version, chosen from the branch type. Add the `breaking` label when the change meets the definition in `docs/versioning.md`.
-<!-- END shared -->
+<!-- END branch-types -->
+<!-- IF own-branch-names -->
+- **Version:** merging tags `{{base}}` with the next version, chosen from the type label of the issue that the pull request closes, so never leave out `Closes #N`. Add the `breaking` label to the pull request when the change meets the definition in `docs/versioning.md`.
+<!-- END own-branch-names -->
+<!-- END tags -->
 
 ```sh
 gh pr create --base {{base}} --title "{{feature-title}}" --body-file <file>
