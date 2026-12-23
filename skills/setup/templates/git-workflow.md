@@ -49,9 +49,10 @@ This rule ranks above every other rule in this file and in the other rules from 
 - Never merge a pull request. Merging is the user's step.
 <!-- IF tags -->
 - Never create, move or delete version tags, never publish a release and never change a version number. `.github/workflows/tag-on-merge.yml` does all of it after a merge, and a tag from anywhere else makes it count from the wrong version, so if the user asks for it, say so and ask once before you do it. If a version is missing or wrong, find out why the workflow failed and fix that through a pull request.
+- Never add anything else that starts GitHub Actions unless the user explicitly asks for it.
 <!-- END tags -->
 <!-- IF no-tags -->
-- Never create, move or delete version tags, publish a release or change a version number unless the user asks for it.
+- Never create, move or delete version tags, publish a release, change a version number or add anything that starts GitHub Actions unless the user explicitly asks for it.
 <!-- END no-tags -->
 - Never rename a branch, locally or on the remote. Older branches that don't follow the naming scheme keep their names.
 - Force-pushing is allowed on your own issue's branch, never on `{{base}}`.
