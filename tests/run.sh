@@ -527,6 +527,8 @@ check "without version tags, nothing mentions them" "" \
 for drop in tags no-tags; do
   check "one rule about tagging by hand without $drop" 1 \
     "$(without $drop < "${workflow[0]}" | grep -c '^- Never create, move or delete version tags')"
+  check "one rule against other uses of GitHub Actions without $drop" 1 \
+    "$(without $drop < "${workflow[0]}" | grep -c '^- Never .*that starts GitHub Actions unless the user explicitly asks')"
 done
 
 # The team's own branch names: no text about the types, and the other way round.
