@@ -59,7 +59,7 @@ Ask anything else only if an item contradicts a rule of the project, or if the r
 
 ## 6. Apply it
 
-- **Shared files:** one issue, one branch and one pull request, in a worktree if the repo uses them, as its rules say. The approved list is the plan, so don't start another interview.
+- **Shared files:** one issue, one branch and one pull request, in a worktree if the repo uses them, as its rules say. The approved list is the plan, so don't start another interview. As in the setup, nothing in them names an assistant as an author, even if the repo's copy doesn't have that rule yet.
 - **Ignored files:** change them directly in the main checkout.
 
 Merge the approved changes into the repo's files and keep its adaptations. Set the version line as "Updating" says. Then do the checks for this kind of repo: step 7 of the setup skill, or "Check" in its `ignored.md` or `copilot.md`.

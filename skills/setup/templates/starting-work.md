@@ -70,7 +70,13 @@ A group is then handled like one issue: one branch, one pull request, and one in
 
 ### Plan before you start
 
-Issues are often too vague to build from. When you are told to work on an existing issue ("address issue 12"), go into plan mode and interview the user until there is a plan, without being asked to and even if the issue looks simple. Skip this only if the user says so, or if you filed the issue in this conversation for a change you had already discussed.
+Issues are often too vague to build from. When you are told to work on an existing issue ("address issue 12"), go into plan mode and interview the user until there is a plan, without being asked to and even if the issue looks simple. Do this for each issue when its turn comes, or once for a group; see "Group issues that share context" above.
+
+Skip the interview only in these cases, no matter who filed the issue. It still gets a plan to approve.
+
+- **The user says so.**
+- **The user already decided every design question in this conversation.** Before you skip it, list each decision and where the user made it. If one is missing, ask. An audit, a list of findings, approved titles or grouping, or a request to work through several issues doesn't count as a decision.
+- **The issue is purely mechanical,** such as fixing a typo, so there is nothing to decide. Keep the plan short.
 
 Do the check in "Before you start" in `git-workflow.md` first, because plan mode allows no changes. Then:
 
@@ -87,7 +93,7 @@ Do the check in "Before you start" in `git-workflow.md` first, because plan mode
 4. **Interview the user** with the skills `grilling` and `domain-modeling`. Start both: together they are `grill-with-docs`, which only the user can start. If they are missing, do the same without them: ask in rounds, recommend an answer to each question, look up facts yourself, and go on until no decision is open. Mention once that `claude plugin install mattpocock-skills@claude-plugins-official` adds them.
 
    Always ask with the interactive `AskUserQuestion` tool and never in plain chat text, even if a skill describes another format. Put the recommended answer first. If a round has more questions than fit in one prompt, ask several prompts in a row.
-5. **Write the plan** from the answers: the decisions, the steps, the acceptance criteria, how to test it, and any glossary entries and decision records to write. If the issue leaves nothing open, go straight to this step.
+5. **Write the plan** from the answers: the decisions, the steps, the acceptance criteria, how to test it, and any glossary entries and decision records to write. If you skip the interview, go straight from step 3 to this one.
 6. **Ask for approval** with the `ExitPlanMode` tool. The approval also confirms the result of the interview, so don't ask for that separately.
 7. **Implement it** as soon as it is approved. It is now a signed-off plan: carry it out up to the open PR without asking again. Don't post the plan on the issue.
 

@@ -96,7 +96,7 @@ This is what a shared workflow installs. If you ignore it, you get only the rule
 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | templates |
 | `.github/workflows/tag-on-merge.yml`, `.github/scripts/`, `docs/versioning.md` | a version for every merge (optional) |
 | `.gitattributes` | Linux line endings, so the version scripts run everywhere (only with version tags) |
-| `.claude/settings.json` | lets Claude write in the folder with the worktrees |
+| `.claude/settings.json` | keeps Claude from naming itself as an author in commits and pull requests, and lets it write in the folder with the worktrees |
 | `docs/setup-gh.md` | how to install the GitHub CLI (optional) |
 
 Sharing it also adds a few labels and sets the repo to squash merges.
@@ -126,6 +126,7 @@ Then run the setup in your repo. Copilot doesn't offer it by itself. In VS Code,
 | Cloud agent on GitHub | no, use one of the others | yes, but without the interview: it lists its assumptions in the pull request |
 
 - The rules are in `.github/instructions/`, the details of the workflow in `.github/dev-workflow/`, and `.github/copilot-instructions.md` points to them. If the repo is for Claude too, `.claude/rules/` points to the same files.
+- `.github/copilot/settings.json` keeps Copilot CLI from naming itself as a co-author in commits.
 - Copilot may not be able to switch to plan mode by itself. Use `/plan` if it asks you to.
 - The interview skills have their own marketplace there: `copilot plugin marketplace add mattpocock/skills`, then `copilot plugin install mattpocock-skills@mattpocock`.
 

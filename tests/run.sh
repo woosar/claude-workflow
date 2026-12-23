@@ -570,6 +570,24 @@ for file in "${workflow[@]:1}"; do
     "$(grep -qF ".claude/workflow/$name" "${workflow[0]}" && echo yes || echo no)"
 done
 
+# No assistant is named as an author. The core has the rule, the details are for
+# commits and pull requests, and the settings that the setup shows turn the lines off.
+check "core forbids naming an assistant as an author" yes \
+  "$(grep -q '^- Never name an assistant as an author' "${workflow[0]}" && echo yes || echo no)"
+for section in Commits "Pull requests"; do
+  check "\"$section\" forbids a \"Generated with\" line" yes \
+    "$(sed -n "/^## $section\$/,/^## /p" "$templates/finishing-work.md" | grep -q '"Generated with"' && echo yes || echo no)"
+done
+json_with() { # <file> <key>: the JSON example that has this key, without spaces
+  sed -n '/^ *```json$/,/^ *```$/{/```json/d;s/```/;/;p}' "$1" | tr -d ' \n' | tr ';' '\n' | grep "\"$2\"" || true
+}
+attribution='"attribution":{"commit":"","pr":"","sessionUrl":false}'
+check "setup turns off Claude's attribution" "{$attribution}" "$(json_with "$skill/SKILL.md" attribution)"
+check "setup turns off Copilot's attribution" '{"includeCoAuthoredBy":false}' \
+  "$(json_with "$skill/copilot.md" includeCoAuthoredBy)"
+check "this repo turns off Claude's attribution" yes \
+  "$(tr -d ' \r\n' < .claude/settings.json | grep -qF "$attribution" && echo yes || echo no)"
+
 # No section got lost or doubled, and references name sections that exist.
 check "no section is in two workflow files" "" "$(grep -hE '^##+ ' "${workflow[@]}" | sort | uniq -d)"
 while read -r section; do
