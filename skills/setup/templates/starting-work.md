@@ -48,6 +48,23 @@ GitHub Issues are the backlog for both planned work and bugs.
 gh issue create --title "{{feature-title}}" --label enhancement --body-file <file>
 ```
 
+### Cut issues to size
+
+Every issue starts with a fresh context, so two issues on the same code make you read it twice. Cut new issues so that each one uses its context well:
+
+- **Group** findings that touch the same files or types, or need the same background, in one issue. Label it `enhancement` if any part is a feature.
+- **Keep unrelated work apart,** even if each part is small.
+- **Split** what doesn't fit in one session or in one pull request that can be reviewed in one go. More than about seven acceptance criteria is a warning sign, not a limit.
+- **Link the issues it depends on** in the body (`Depends on #N.`), so the order is clear.
+
+With several findings at once, such as after an audit, plan all the groups before you file the first issue. Then file them without asking and show the user the list.
+
+A new finding can also go into an open issue it belongs to; see "Findings along the way" in `git-workflow.md`. Add it to the body, with its own acceptance criterion, and keep the rest of the text. An issue that is being done as part of a group counts as having a branch, even though the branch carries another number.
+
+A group counts as one topic, whether it is one issue or several that the user agreed to do together. It gets one branch, and its pull request stays on that topic.
+
+This is about new issues. For issues that already exist, the next section applies.
+
 ### Group issues that share context
 
 Every issue handled by itself reads its code and background from scratch. Issues that touch the same context cost fewer tokens each when they are done together, in one pull request. So when the user asks you to work on an issue ("work on issue 12") or on the backlog ("let's work on the issues"), look for such issues first, before you plan:

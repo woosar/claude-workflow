@@ -80,15 +80,15 @@ With worktrees, `{{base}}` is usually checked out in the main checkout, so the m
 
 ## Findings along the way
 
-While working on anything in this repo, with or without a plan, you will notice problems the task doesn't cover. Record them as issues instead of fixing them on the side or only mentioning them in chat.
+While working in this repo, with or without a plan, you will notice problems the task doesn't cover. Record them as issues instead of fixing them on the side or only mentioning them in chat.
 
 - **Fix it on this branch** only if the task can't be completed correctly without it, or if this branch caused it. File everything else, even a one-line fix, so the PR stays on one topic.
-- **File it when it's concrete:** you can name the place and what should change. That covers bugs, missing tests, rule violations, wrong docs and follow-up work the plan left out. Vague ideas and matters of taste don't get an issue; put them in the PR body as a note if they're worth mentioning.
-- **File it right away, without asking,** then carry on with the task. A list kept for later is lost when the session ends.
-- **Search first:** `gh issue list --state all --search "<keywords>"`. If an open issue covers it, add a comment there if you know something new. If a closed one does, link it in the new issue.
+- **File it when it's concrete:** you can name the place and what should change. That covers bugs, missing tests, rule violations, wrong docs and work the plan left out. Vague ideas and matters of taste are at most a note in the PR.
+- **File it right away, without asking,** then carry on. A list for later gets lost. Group several findings first; see "Cut issues to size" in `.claude/workflow/starting-work.md`.
+- **Search first:** `gh issue list --state all --search "<keywords>"`. Add the finding to the body of an open issue it belongs to, if that stays small enough and has no branch or open PR. Otherwise file a new one that links related issues.
 <!-- IF shared -->
-- Use the matching template in `.github/ISSUE_TEMPLATE/` and one type label (`enhancement`, `bug`, `chore` or `documentation`), and end the body with `Found while working on #N.` (the current issue, or the PR if there is no issue; leave the line out if there is neither).
+- Use the matching template in `.github/ISSUE_TEMPLATE/` and one type label (`enhancement`, `bug`, `chore` or `documentation`), and end the body with `Found while working on #N.` (the current issue, or else the PR; leave the line out if there is neither).
 <!-- END shared -->
 <!-- IF ignored -->
-- Use the matching sections and type label from "Issues" in `.claude/workflow/starting-work.md`, and end the body with `Found while working on #N.` (the current issue, or the PR if there is no issue; leave the line out if there is neither).
+- Use the matching sections and type label from "Issues" in `.claude/workflow/starting-work.md`, and end the body with `Found while working on #N.` (the current issue, or else the PR; leave the line out if there is neither).
 <!-- END ignored -->

@@ -570,6 +570,9 @@ for file in "${workflow[@]:1}"; do
     "$(grep -qF ".claude/workflow/$name" "${workflow[0]}" && echo yes || echo no)"
 done
 
+check "core says to group several findings before filing them" yes \
+  "$(grep -qF 'see "Cut issues to size" in `.claude/workflow/starting-work.md`' "${workflow[0]}" && echo yes || echo no)"
+
 # No assistant is named as an author. The core has the rule, the details are for
 # commits and pull requests, and the settings that the setup shows turn the lines off.
 check "core forbids naming an assistant as an author" yes \
