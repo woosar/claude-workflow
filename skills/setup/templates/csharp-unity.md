@@ -141,7 +141,7 @@ C# can't put tests in the same file, so we get as close as we can.
 
 - **Naming and API shape:** the .NET Framework Design Guidelines and Microsoft's C# coding conventions. PascalCase types and members, `_camelCase` private fields, `I` prefix on interfaces, `Try` pattern for expected failures, `Async` suffix on async methods. No `m_`, no Hungarian notation, even though Unity's own source uses it.
 - **Formatting:** one `.editorconfig` at the repo root with .NET defaults. The IDE formats from it, with no per-developer settings.
-- **Analysis:** `Microsoft.Unity.Analyzers` (or Rider's Unity inspections) on, with warnings treated as errors in CI. Compiler options that the rules depend on go in `csc.rsp` (Rules 18, 22).
+- **Analysis:** `Microsoft.Unity.Analyzers` (or Rider's Unity inspections) on, with warnings treated as errors. Compiler options that the rules depend on go in `csc.rsp` (Rules 18, 22).
 - **Nullable reference types:** enabled in plain-C# assemblies (Rule 26). In Unity-facing assemblies they're optional, because Unity's API isn't annotated and `UnityEngine.Object` has its own idea of null (Rule 27).
 - **Packages**, unless the project specifies otherwise:
   - JSON: Newtonsoft (`com.unity.nuget.newtonsoft-json`), not `JsonUtility`

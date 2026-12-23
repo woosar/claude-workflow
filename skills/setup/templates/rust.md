@@ -145,7 +145,7 @@ Don't invent conventions where the ecosystem has one. Concretely:
 
 - **Naming and API shape:** follow the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/), e.g. the `as_` / `to_` / `into_` conversion prefixes, `new` for the primary constructor, `with_*` for alternative constructors, `iter` / `iter_mut` / `into_iter`.
 - **Formatting:** default `rustfmt`, no custom config.
-- **Linting:** `clippy` at the default level, with warnings treated as errors in CI. A project may opt into stricter groups (e.g. `pedantic`) explicitly.
+- **Linting:** `clippy` at the default level, with warnings treated as errors. A project may opt into stricter groups (e.g. `pedantic`) explicitly.
 - **Crates**, unless the project specifies otherwise:
   - library error types: `thiserror`
   - application error handling: `anyhow`, or the project's chosen error crate
