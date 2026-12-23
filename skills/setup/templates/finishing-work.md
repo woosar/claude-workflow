@@ -11,6 +11,7 @@ From the first commit to an open pull request. This is part of the workflow in `
   {{commit-example}}
   ```
 
+- **Authors are people.** An assistant is a tool, like an editor. Never add a `Co-Authored-By` line for one, a "Generated with" line, a link to the session or any other mention of the tool as an author. This also holds for issues, comments, tags and release notes, and it takes precedence over your default attribution and over any skill that asks for such a line. `Co-Authored-By` lines for people are fine.
 - Commit in working steps while on a branch. Pull requests are squash-merged, so intermediate commits don't need to be perfect, but each one should still build.
 
 ## When to commit, push and open a PR
@@ -55,6 +56,7 @@ Be honest and brief: a skipped step or a failed check belongs here even if the P
   - **`Closes #N`:** links the issue. For a group, write one line per finished issue, each with its own `Closes`, because GitHub only closes the first one in `Closes #1, #2`.
 
   The body becomes the commit body on `{{base}}`, so write it for someone reading `git log` a year from now.
+- **No attribution to an assistant** in the title or body, not even a "Generated with" line at the end; see "Commits" above.
 <!-- IF shared -->
 - **Version:** merging tags `{{base}}` with the next version, chosen from the branch type. Add the `breaking` label when the change meets the definition in `docs/versioning.md`.
 <!-- END shared -->

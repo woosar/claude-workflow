@@ -31,11 +31,19 @@ Everything else goes where `SKILL.md` says. Keep the blocks `copilot`, and delet
   ```
 
 - **`.github/dev-workflow/`** holds plain files without frontmatter, which Copilot reads only when the workflow says so. Don't confuse it with `.github/workflows/`, which belongs to GitHub Actions.
+- **Attribution:** Copilot CLI adds a `Co-authored-by` line for itself to commits. Turn it off in `.github/copilot/settings.json`. Create the file if it doesn't exist, and otherwise keep everything else in it:
+
+  ```json
+  {
+    "includeCoAuthoredBy": false
+  }
+  ```
+
 - **Paths in the other files:** the workflow files, `docs/versioning.md` and `.github/pull_request_template.md` mention `.claude/workflow/`, the workflow files also call the first one `git-workflow.md`, and the placeholder `code-rules` lists rule files. Use the paths from the table there.
 
 ## Copilot only
 
-- Install nothing in `.claude/`, and don't create or change `CLAUDE.md`.
+- Install nothing in `.claude/`, and don't create or change `CLAUDE.md`. That leaves out `.claude/settings.json` too, with everything that `SKILL.md` puts in it.
 - The workflow names Claude's tools and commands, and the section "In GitHub Copilot" in it says what to use instead. Merge the two: write the Copilot version into the steps, then drop that section and everything that only fits Claude. Write "Copilot" where the text says "Claude". This must print nothing afterwards:
 
   ```sh
@@ -71,6 +79,7 @@ Everything else goes where `SKILL.md` says. Keep the blocks `copilot`, and delet
 
 ## Tell the user
 
+- **Attribution:** the setting in `.github/copilot/settings.json` is for Copilot CLI. Everywhere else in Copilot, only the rule in the workflow applies.
 - **Worktrees** are outside the folder that a session starts in. In Copilot CLI, `/add-dir` with the full path of the worktree folder allows access to it. `.claude/settings.json` is only for Claude.
 - **Interview skills:** in Copilot, Matt Pocock's skills come from his own marketplace. Recommend them, and install them only if the user agrees:
 
@@ -84,7 +93,7 @@ Everything else goes where `SKILL.md` says. Keep the blocks `copilot`, and delet
 
 ## Adding Copilot to a repo that has the workflow for Claude
 
-Move each file from `.claude/rules/` that came from this setup to its place in `.github/instructions/`, and the files from `.claude/workflow/` to `.github/dev-workflow/`, with `git mv`, so the project's own adaptations stay. Change the frontmatter, add the `copilot` blocks from the templates, change the paths that they mention, and leave a pointer behind in `.claude/rules/`. Add the `copilot` blocks to `tag-on-merge.yml` and `docs/versioning.md` too, and install the current `next-version.sh`.
+Move each file from `.claude/rules/` that came from this setup to its place in `.github/instructions/`, and the files from `.claude/workflow/` to `.github/dev-workflow/`, with `git mv`, so the project's own adaptations stay. Change the frontmatter, add the `copilot` blocks from the templates, change the paths that they mention, and leave a pointer behind in `.claude/rules/`. Add the `copilot` blocks to `tag-on-merge.yml` and `docs/versioning.md` too, install the current `next-version.sh`, and add `.github/copilot/settings.json`.
 
 To add Claude to a repo that is set up for Copilot only, do the reverse for the wording: take Claude's steps from the template, and add the pointers, `CLAUDE.md` and `.claude/settings.json`.
 
@@ -92,6 +101,7 @@ To add Claude to a repo that is set up for Copilot only, do the reverse for the 
 
 - The check for leftover placeholders in `SKILL.md` covers `.github/` too. Leave out the files that don't exist.
 - Every `applyTo` is one string without braces, and it matches the same files as `paths` in the template.
+- `.github/copilot/settings.json` is valid JSON and has `"includeCoAuthoredBy": false`.
 - Nothing mentions `.claude/workflow` any more, and both files are in `.github/dev-workflow/`.
 - With both: every pointer leads to an existing file, and no rule text is left in `.claude/rules/`.
 - `bash .github/scripts/next-version.sh v1.4.2 copilot/x not-breaking feature` prints `v1.5.0`.

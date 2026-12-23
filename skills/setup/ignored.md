@@ -15,7 +15,7 @@ Read this only when the user wants the workflow ignored. The files then exist on
 | `git-workflow.md` | `.claude/rules/git-workflow.md` |
 | `starting-work.md`, `finishing-work.md` | `.claude/workflow/` |
 | chosen code rules | `.claude/rules/` |
-| access to the worktree folder, with the `worktrees` part | `.claude/settings.local.json`, with the same content that `SKILL.md` shows for `.claude/settings.json` |
+| the `attribution` entry, and access to the worktree folder with the `worktrees` part | `.claude/settings.local.json`, with the same content that `SKILL.md` shows for `.claude/settings.json` |
 
 Write these files straight into the main checkout, not into a worktree, and keep what is already in `settings.local.json`. If git tracks a file with one of these names, stop and ask: it belongs to everyone.
 
@@ -39,6 +39,7 @@ Write these files straight into the main checkout, not into a worktree, and keep
 [copilot.md](copilot.md) says where the files go. In addition:
 
 - List each installed file in `.github/instructions/` and `.github/dev-workflow/` in `.gitignore`. Never ignore `.github/` or the whole folder.
+- **Attribution:** put the setting in `.github/copilot/settings.local.json` instead of `.github/copilot/settings.json`, keep what is already in there, and list the file in `.gitignore`.
 - `.github/copilot-instructions.md`: if it doesn't exist, create it and ignore it too. If it is in git, leave it alone, and tell the user to ask Copilot to read the workflow file when they start on an issue.
 - In the installed workflow, change the paths in the worktree section to `.github/instructions/` and `.github/dev-workflow/`. Delete the section "Copilot cloud agent" and the point that refers to it: that agent only sees what is in git.
 - Ask the user to check in a new Copilot session that it knows the rules, because they are in ignored files.
@@ -52,6 +53,7 @@ Write these files straight into the main checkout, not into a worktree, and keep
   grep -rnE 'tag-on-merge|versioning\.md|setup-gh' .claude/rules/git-workflow.md .claude/workflow
   ```
 
+- `.claude/settings.local.json` is valid JSON and has the `attribution` entry, unless the repo is for Copilot only. With Copilot, `.github/copilot/settings.local.json` is valid JSON and has `"includeCoAuthoredBy": false`.
 - `git check-ignore <file>` prints every installed file, with the new `.gitignore` in place. Check it in the branch's worktree or checkout: the files don't have to exist there.
 - The pull request changes `.gitignore` and nothing else.
 
@@ -65,13 +67,13 @@ Then tell the user:
 
 ### From shared to ignored
 
-1. Show what gets removed from the repo: every file that came from the setup, the section in `CLAUDE.md` and the worktree folder in `.claude/settings.json`. Say that merges no longer create version tags or releases, and that everyone else loses the workflow too. If the user wants to keep some of it for the others, such as the issue templates, leave that in git and let the rules describe it. Labels and repo settings stay as they are.
+1. Show what gets removed from the repo: every file that came from the setup, the section in `CLAUDE.md`, the `attribution` entry and the worktree folder in `.claude/settings.json`, and `includeCoAuthoredBy` in `.github/copilot/settings.json`. Say that merges no longer create version tags or releases, and that everyone else loses the workflow too. If the user wants to keep some of it for the others, such as the issue templates, leave that in git and let the rules describe it. Labels and repo settings stay as they are.
 2. Copy the rule files and the workflow folder to a folder outside the repo and adapt the copies there as described above, so the project's own changes stay. Don't touch the originals in the main checkout yet.
 3. Remove the files and add the entry in `.gitignore` through one issue and one pull request, following the rules that still apply.
-4. **The files disappear from the main checkout when the user pulls the merge,** because git deletes what it no longer tracks. Tell them where the copies are and to come back after the merge. Then pull, put the copies in place and check them.
+4. **The files disappear from the main checkout when the user pulls the merge,** because git deletes what it no longer tracks. Tell them where the copies are and to come back after the merge. Then pull, put the copies in place, add the local settings as "Install" and "With Copilot" say, and check everything.
 
 Switching to an older branch that still has the files replaces the ignored ones, and switching back deletes them. Tell the user to keep the copies until those branches are gone.
 
 ### From ignored to shared
 
-Do the setup in `SKILL.md` from step 1, including the questions that were skipped. Use the installed rule and workflow files as the starting point instead of the templates, so the project's own changes stay, and add the `shared` blocks in place of the `ignored` ones. The pull request also removes the entry from `.gitignore`. Keep a copy of the local files until it is merged and pulled: the merged version replaces them. Afterwards, remove the worktree folder from `.claude/settings.local.json`, because `.claude/settings.json` has it now.
+Do the setup in `SKILL.md` from step 1, including the questions that were skipped. Use the installed rule and workflow files as the starting point instead of the templates, so the project's own changes stay, and add the `shared` blocks in place of the `ignored` ones. The pull request also removes the entry from `.gitignore`. Keep a copy of the local files until it is merged and pulled: the merged version replaces them. Afterwards, remove the `attribution` entry and the worktree folder from `.claude/settings.local.json`, because `.claude/settings.json` has them now, and `includeCoAuthoredBy` from `.github/copilot/settings.local.json` for the same reason.
