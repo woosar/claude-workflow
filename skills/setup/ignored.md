@@ -53,7 +53,7 @@ Write these files straight into the main checkout, not into a worktree, and keep
   grep -rnE 'tag-on-merge|versioning\.md|setup-gh' .claude/rules/git-workflow.md .claude/workflow
   ```
 
-- `.claude/settings.local.json` is valid JSON and has the `attribution` entry. With Copilot, `.github/copilot/settings.local.json` is valid JSON too.
+- `.claude/settings.local.json` is valid JSON and has the `attribution` entry, unless the repo is for Copilot only. With Copilot, `.github/copilot/settings.local.json` is valid JSON and has `"includeCoAuthoredBy": false`.
 - `git check-ignore <file>` prints every installed file, with the new `.gitignore` in place. Check it in the branch's worktree or checkout: the files don't have to exist there.
 - The pull request changes `.gitignore` and nothing else.
 
