@@ -14,6 +14,8 @@ The templates are in [templates/](templates/) next to this file. The workflow it
 - [templates/git-workflow.md](templates/git-workflow.md) is the core. It loads in every session and every agent, so it holds only what always applies, and says when to read the other two.
 - [templates/starting-work.md](templates/starting-work.md) and [templates/finishing-work.md](templates/finishing-work.md) hold the details. They go in a folder that nothing loads from by itself, and are read at the step that needs them.
 
+This setup follows one of their rules from its first commit on: nothing it writes in git or on GitHub names an assistant as an author, so no `Co-Authored-By` line for one and no "Generated with" line. That holds for its issue and its pull request too.
+
 ## How to ask
 
 Ask every question and get every approval with the interactive question tool, from the very first one on: `AskUserQuestion` in Claude Code, `ask_user` in Copilot CLI. This covers all steps and the files linked from here. Use plain chat text only if there is no such tool.
@@ -83,7 +85,7 @@ Report where the repo's current rules contradict this workflow. Then ask about t
 
 ## 4. Show the plan and wait
 
-List the files to add or change, the rules that will be replaced, the labels and the GitHub settings, and auto-update if the user wants it. Then ask for approval in a prompt, with the options to go ahead or to change something. Change nothing until the user approves. Only the GitHub repo from step 1 may exist by then, because the user has confirmed that separately.
+List the files to add or change, the rules that will be replaced, the labels and the GitHub settings, and auto-update if the user wants it. Say that commits and pull requests will no longer name the assistant as an author, and that in a shared setup this applies to everyone who works on the repo. Then ask for approval in a prompt, with the options to go ahead or to change something. Change nothing until the user approves. Only the GitHub repo from step 1 may exist by then, because the user has confirmed that separately.
 
 ## 5. Set up labels and merge settings
 
@@ -114,7 +116,7 @@ Work on `chore/<issue>-dev-workflow`, in a worktree if that part was chosen. If 
 | `stamp-version-cargo.sh` | `.github/scripts/stamp-version.sh` | version in `Cargo.toml` |
 | `rust.md`, `python.md`, `csharp-unity.md`, `tauri.md` | `.claude/rules/` | code rules, see below |
 
-`.gitattributes` in the root changes too; see "Line endings" below.
+`.claude/settings.json` and the root `.gitattributes` change too; see "Attribution", "Access to the worktrees" and "Line endings" below.
 
 - **Placeholders** look like `{{base}}`. Replace every one. `${{ … }}` in the workflow is GitHub's own syntax and stays.
 - **Optional blocks** run from `IF <name>` to `END <name>`. Keep the content of those that apply and delete the others. Always delete the marker lines.
@@ -122,6 +124,24 @@ Work on `chore/<issue>-dev-workflow`, in a worktree if that part was chosen. If 
 - **The repo's own rules come first** for everything this workflow doesn't cover. If the repo forbids comments in code, for example, strip them from the scripts and the YAML.
 - **Existing files:** never overwrite one without showing the difference first. Merge instead.
 - **`CLAUDE.md`:** add a short section that points to `.claude/rules/git-workflow.md`, and replace the old rules the user agreed to drop. Two rules that contradict each other are worse than none. Create the file if it doesn't exist.
+
+### Attribution
+
+By default, Claude Code adds a `Co-Authored-By` line to commits, a "Generated with" line to pull requests and, in some sessions, a link to the session. The workflow forbids all three. Turn them off in `.claude/settings.json` too, so it doesn't depend on the rule alone. Always do this, with or without worktrees:
+
+```json
+{
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  }
+}
+```
+
+- Create the file if it doesn't exist. Otherwise add the entry and keep everything else. If the repo already sets a text of its own there, show it and ask which one stays.
+- Don't shorten it to `"attribution": false`. Claude Code before v2.1.281 rejects that and then skips the whole file.
+- Copilot has a setting of its own; see [copilot.md](copilot.md).
 
 ### Access to the worktrees
 
@@ -229,7 +249,8 @@ It is the user's own choice, so it never goes into the repo's `.claude/settings.
 - `bash .github/scripts/next-version.sh <latest tag> chore/1-x not-breaking` prints the expected version.
 - `stamp-version.sh` changes only version lines. Commit first, then run it with the next version and look at the diff. The package manager has to accept the lockfile: for Rust, run `cargo metadata --locked --format-version 1` in every listed workspace. Then revert only the files that the script changed.
 - No installed file has CRLF. `git ls-files --eol <files>` shows `i/lf` for all of them, and `w/lf` too for the scripts.
-- With worktrees, `.claude/settings.json` is valid JSON and names the right folder.
+- `.claude/settings.json` is valid JSON and has the `attribution` entry. With worktrees, it also names the right folder.
+- `git log --format=%B origin/<base>..` names no assistant as an author, and neither does the text of the pull request.
 - Every workflow file that `git-workflow.md` names exists at that path.
 - Read the finished rules once from top to bottom: no contradictions, nothing that isn't true for this repo.
 
@@ -251,6 +272,8 @@ If the user declines the split, the single file goes on working. Then put improv
 - crates with another version, if there are any
 - the version in the Tauri config
 - the rule in `.gitattributes`, and converting files that are stored with CRLF
+
+**Attribution:** copies from older versions don't say that an assistant is never named as an author, and the repo lacks the settings for it. Propose the rule and the settings from "Attribution" together, as one improvement, and say that it applies to everyone if the files are shared. For Copilot, [copilot.md](copilot.md) has the setting, and for ignored files, [ignored.md](ignored.md) says where the settings go. Commits that are already merged stay as they are.
 
 Compare its files with the current templates. Differences are either adaptations to the project, which stay, or improvements in the template, which you propose with the reason, each as its own question. Install the approved ones through an issue and a PR, as the repo's rules say. If the files are ignored, change them directly instead.
 
