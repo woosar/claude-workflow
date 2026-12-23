@@ -123,7 +123,7 @@ Work on `chore/<issue>-dev-workflow`, or a name that fits the team's own scheme,
 | `stamp-version-cargo.sh` | `.github/scripts/stamp-version.sh` | version tags, and the version is in `Cargo.toml` |
 | `rust.md`, `python.md`, `csharp-unity.md`, `tauri.md` | `.claude/rules/` | code rules, see below |
 
-`.claude/settings.json` and the root `.gitattributes` change too; see "Attribution", "Access to the worktrees" and "Line endings" below.
+`.claude/settings.json` changes too, and with version tags the root `.gitattributes`; see "Attribution", "Access to the worktrees" and "Line endings" below.
 
 - **Placeholders** look like `{{base}}`. Replace every one. `${{ … }}` in the workflow is GitHub's own syntax and stays.
 - **Optional blocks** run from `IF <name>` to `END <name>`. Keep the content of those that apply and delete the others. Always delete the marker lines. A block can be inside another one: deleting the outer one deletes both.
