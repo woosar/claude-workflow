@@ -6,7 +6,7 @@ From an issue to a branch that is ready to work on. This is part of the workflow
 
 GitHub Issues are the backlog for both planned work and bugs.
 
-- Every change starts with an issue. When the user asks for a change or signs off a plan and there is no issue for it yet, create one without asking. Create it **before** the branch, because the branch name carries its number. Problems you find while working on something else get an issue too; see "Findings along the way" in `git-workflow.md`.
+- Every change starts with an issue. When the user asks for a change or signs off a plan and there is no issue for it yet, create one without asking. Create it **before** the branch. Problems you find while working on something else get an issue too; see "Findings along the way" in `git-workflow.md`.
 <!-- IF shared -->
 - Use the templates in `.github/ISSUE_TEMPLATE/`:
 <!-- END shared -->
@@ -15,6 +15,7 @@ GitHub Issues are the backlog for both planned work and bugs.
 <!-- END ignored -->
   - **Feature:** goal, acceptance criteria, notes.
   - **Bug:** steps to reproduce, expected, actual.
+<!-- IF branch-types -->
 - Use one type label per issue, matching the branch type:
 
   | Branch type | Label |
@@ -24,6 +25,18 @@ GitHub Issues are the backlog for both planned work and bugs.
   | `chore` | `chore` |
   | `docs` | `documentation` |
 
+<!-- END branch-types -->
+<!-- IF own-branch-names -->
+- Use one type label per issue:
+
+  | Kind of change | Label |
+  |---|---|
+  | New behavior or content | `enhancement` |
+  | Bug fix | `bug` |
+  | Tooling, settings, generated files, dependencies | `chore` |
+  | Documentation only | `documentation` |
+
+<!-- END own-branch-names -->
 <!-- IF extra-labels -->
   Project labels, added on top of the type label: {{extra-labels}}
 <!-- END extra-labels -->
@@ -109,21 +122,41 @@ The same steps apply, with these differences:
 <!-- END copilot -->
 ## Branches
 
+<!-- IF branch-types -->
 Name new branches `<type>/<issue>-<kebab-case-summary>`:
 
 - `{{feature-branch}}`: new behavior or content
 - `{{fix-branch}}`: a bug fix
 - `chore/<n>-...`: tooling, settings, generated files, dependencies
 - `docs/<n>-...`: documentation only
+<!-- END branch-types -->
+<!-- IF own-branch-names -->
+Name new branches the way this repo does it: {{branch-scheme}}. For example:
 
-Branch from `{{base}}` once it is up to date; see "Before you start" in `git-workflow.md`. One branch per issue, or per group the user agreed to; see "Group issues that share context" above. A group's branch carries the number of its main issue: the one the user named, or the biggest if they named several or none. Its type is `feature` if any issue in the group is one.
+- `{{feature-branch}}`: new behavior or content
+- `{{fix-branch}}`: a bug fix
+<!-- END own-branch-names -->
+
+Branch from `{{base}}` once it is up to date; see "Before you start" in `git-workflow.md`. One branch per issue, or per group the user agreed to; see "Group issues that share context" above.
+
+<!-- IF branch-types -->
+A group's branch carries the number of its main issue: the one the user named, or the biggest if they named several or none. Its type is `feature` if any issue in the group is one.
+<!-- END branch-types -->
+<!-- IF own-branch-names -->
+A group's branch is named after its main issue: the one the user named, or the biggest if they named several or none.
+<!-- END own-branch-names -->
 
 <!-- IF worktrees -->
 ### Worktrees
 
 Work on every issue, or group of issues, in its own git worktree on a new branch. The main checkout stays on `{{base}}`, so it is always clean to branch from, and several issues can be in progress at once.
 
+<!-- IF branch-types -->
 - Worktrees live next to the main checkout, in `{{repo-dir}}.wt/`, named after the branch without its type:
+<!-- END branch-types -->
+<!-- IF own-branch-names -->
+- Worktrees live next to the main checkout, in `{{repo-dir}}.wt/`, named after the branch, with `-` instead of `/`:
+<!-- END own-branch-names -->
 
   ```sh
   git fetch
@@ -159,7 +192,9 @@ If you are Copilot working on GitHub instead of on the user's computer, these po
 - **Branch:** stay on the `copilot/...` branch you were given. Don't create or rename a branch, and don't create a worktree. Skip the check in "Before you start" in `git-workflow.md`: your branch already comes from GitHub.
 - **No grouping:** work only on the issue you were given.
 - **No interview and no approval:** nobody is there to answer. Where the issue leaves a decision open, pick the most sensible option and build it. List every such decision under **Assumptions** in the PR body, with the reason, so the user can object in the review.
+<!-- IF tags -->
 - **Always write `Closes #N`.** Your branch name doesn't say what kind of change it is, so the version comes from the label of that issue: `enhancement` is a feature, everything else a patch.
+<!-- END tags -->
 - **Findings:** if you can't create an issue, list the finding in the PR body.
 
 <!-- END copilot -->

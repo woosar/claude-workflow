@@ -12,7 +12,7 @@ Copilot reads `.github/instructions/*.instructions.md`, and not `.claude/rules/`
 | `starting-work.md`, `finishing-work.md` | `.github/dev-workflow/`, with the same names |
 | `rust.md`, `python.md`, `csharp-unity.md`, `tauri.md` | `.github/instructions/<name>.instructions.md` |
 
-Everything else goes where `SKILL.md` says. Keep the blocks `copilot`, and delete the blocks `claude-only`.
+Everything else goes where `SKILL.md` says. Keep the blocks `copilot` and `issue-type`, and delete the blocks `claude-only`.
 
 - **Frontmatter:** Copilot uses `applyTo`, one string with comma-separated globs, instead of `paths`. Write a pattern with braces as separate patterns. The workflow has no frontmatter in the template and gets `applyTo: "**"`. The frontmatter comes first in the file, above the title and the line with the plugin version.
 
@@ -89,11 +89,11 @@ Everything else goes where `SKILL.md` says. Keep the blocks `copilot`, and delet
   ```
 
 - **JetBrains IDEs and the cloud agent** on GitHub follow the installed files too, once they are merged.
-- **The cloud agent** works on `copilot/...` branches, which say nothing about the kind of change. The version then comes from the label of the issue that the pull request closes.
+- **The cloud agent** works on `copilot/...` branches, which say nothing about the kind of change. With version tags, the version then comes from the label of the issue that the pull request closes.
 
 ## Adding Copilot to a repo that has the workflow for Claude
 
-Move each file from `.claude/rules/` that came from this setup to its place in `.github/instructions/`, and the files from `.claude/workflow/` to `.github/dev-workflow/`, with `git mv`, so the project's own adaptations stay. Change the frontmatter, add the `copilot` blocks from the templates, change the paths that they mention, and leave a pointer behind in `.claude/rules/`. Add the `copilot` blocks to `tag-on-merge.yml` and `docs/versioning.md` too, install the current `next-version.sh`, and add `.github/copilot/settings.json`.
+Move each file from `.claude/rules/` that came from this setup to its place in `.github/instructions/`, and the files from `.claude/workflow/` to `.github/dev-workflow/`, with `git mv`, so the project's own adaptations stay. Change the frontmatter, add the `copilot` blocks from the templates, change the paths that they mention, and leave a pointer behind in `.claude/rules/`. Add `.github/copilot/settings.json`. With version tags, add the `copilot` and `issue-type` blocks to `tag-on-merge.yml` and `docs/versioning.md` too, delete what is in the `claude-only` ones, and install the current `next-version.sh`.
 
 To add Claude to a repo that is set up for Copilot only, do the reverse for the wording: take Claude's steps from the template, and add the pointers, `CLAUDE.md` and `.claude/settings.json`.
 
@@ -104,4 +104,4 @@ To add Claude to a repo that is set up for Copilot only, do the reverse for the 
 - `.github/copilot/settings.json` is valid JSON and has `"includeCoAuthoredBy": false`.
 - Nothing mentions `.claude/workflow` any more, and both files are in `.github/dev-workflow/`.
 - With both: every pointer leads to an existing file, and no rule text is left in `.claude/rules/`.
-- `bash .github/scripts/next-version.sh v1.4.2 copilot/x not-breaking feature` prints `v1.5.0`.
+- With version tags, `bash .github/scripts/next-version.sh v1.4.2 copilot/x not-breaking feature` prints `v1.5.0`.

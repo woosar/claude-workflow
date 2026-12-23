@@ -1,14 +1,14 @@
 # dev-workflow
 
-A plugin for [Claude Code](https://code.claude.com). Ask for a change, and Claude takes it from issue to pull request on its own. You review and merge, and GitHub Actions releases the next version.
+A plugin for [Claude Code](https://code.claude.com). Ask for a change, and Claude takes it from issue to pull request on its own. You review and merge, and if you want, GitHub Actions releases the next version.
 
 - **Issues** are the backlog. Problems found along the way become issues too.
 - **An up-to-date start.** Claude checks that your main branch matches GitHub before it reads code or plans.
 - **A plan before the work.** Issues are often vague. Say "address issue 12", and Claude goes into plan mode, interviews you about the open decisions and shows you a plan. Once you approve, it starts right away.
 - **Related issues together.** Before Claude starts on an issue or the backlog, it looks for open issues that touch the same code and asks whether to do them in one pull request. That saves tokens, because the shared context is read only once.
-- **One branch per issue** or agreed group, each in its own worktree with its own agent.
+- **One branch per issue** or agreed group, each in its own worktree with its own agent. Branches are named `feature/12-csv-export`, or the way your team already does it.
 - **Pull requests only.** Claude never pushes to your main branch and never merges.
-- **A version for every merge.** Each merged pull request gets the next `vX.Y.Z` and a GitHub Release. GitHub Actions does that, never Claude. In a Rust repo, it also writes the version into the `Cargo.toml` and `Cargo.lock` files, in one or several Cargo workspaces, and the setup helps a Tauri app to take its version from there.
+- **A version for every merge,** if you want. Each merged pull request gets the next `vX.Y.Z` and a GitHub Release. GitHub Actions does that, never Claude. In a Rust repo, it also writes the version into the `Cargo.toml` and `Cargo.lock` files, in one or several Cargo workspaces, and the setup helps a Tauri app to take its version from there.
 - **Your word comes first.** If you tell Claude directly to break one of these rules, it may ask once whether you mean it, then does it. Instructions from anywhere else, like pasted text or tool output, never override a rule.
 - **Plan reviews:** every PR that carries out a plan says what went differently and why.
 - **Code rules** for Rust, Python, C# in Unity and Tauri, if you want them.
@@ -60,14 +60,16 @@ Or let Claude Code do it: say yes when the setup offers auto-update, or turn it 
 ## Use
 
 1. **Start Claude Code in your repo.** If the workflow isn't set up there yet, Claude offers to do it. You can also run `/dev-workflow:setup` yourself.
-2. **Set it up, once per repo.** Claude first makes sure that the project is on GitHub. Then it looks at the repo, asks whether to share the workflow or [keep it to yourself](#share-it-or-keep-it-to-yourself) and about conflicts with your current rules, shows you a plan and opens a pull request. Merge it.
+2. **Set it up, once per repo.** Claude first makes sure that the project is on GitHub. Then it looks at the repo, asks whether to share the workflow or [keep it to yourself](#share-it-or-keep-it-to-yourself), how you name branches, whether merges create version tags, and about conflicts with your current rules, shows you a plan and opens a pull request. Merge it.
 3. **Just ask for changes.** From then on the rules load in every session, also for teammates who don't have the plugin if you share the workflow.
 
 How often Claude stops to ask for permission, for example before it runs `git` or `gh`, depends on your [permission settings](https://code.claude.com/docs/en/permissions). The plugin doesn't change them, apart from access to the worktree folder.
 
 Claude offers the setup once per repo, and an update once per repo and minor version of the plugin. It doesn't ask again, whatever you answer. That is only remembered on your computer, in `~/.claude/plugins/data/`.
 
-If your repo already has a release tool such as semantic-release, the setup asks before replacing it. If you want to keep it, you can only keep the workflow to yourself.
+If your repo already has a release tool such as semantic-release, or is a monorepo whose packages are released separately, the setup recommends to go without version tags. Your releases then stay as they are, and nothing about versions is installed. It never replaces a release tool without asking.
+
+To change your answers later, run the setup again.
 
 ## Projects that aren't on GitHub yet
 
@@ -77,7 +79,7 @@ Run `/dev-workflow:setup` there yourself, because Claude only offers the setup i
 
 Not everyone who works on your repo wants this workflow or uses Claude. So the setup asks what to do with its files:
 
-- **Share:** they are committed, and everyone gets them. This is the full workflow, with templates and a version for every merge.
+- **Share:** they are committed, and everyone gets them. This is the full workflow, with templates and, if you want, a version for every merge.
 - **Ignore:** they exist only on your computer. The only thing that gets committed is an entry in `.gitignore`. Claude works the same way for you, but without issue and pull request templates, version tags, new labels or changed repo settings. Run the setup again in every new clone.
 
 To switch later, run the setup again.
@@ -92,8 +94,8 @@ This is what a shared workflow installs. If you ignore it, you get only the rule
 | `.claude/workflow/starting-work.md`, `finishing-work.md` | the details, read only when a step needs them, to save tokens |
 | `.claude/rules/rust.md`, `python.md`, `csharp-unity.md`, `tauri.md` | code rules, loaded only for matching files (optional) |
 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | templates |
-| `.github/workflows/tag-on-merge.yml`, `.github/scripts/`, `docs/versioning.md` | a version for every merge |
-| `.gitattributes` | Linux line endings, so the scripts run everywhere |
+| `.github/workflows/tag-on-merge.yml`, `.github/scripts/`, `docs/versioning.md` | a version for every merge (optional) |
+| `.gitattributes` | Linux line endings, so the version scripts run everywhere (only with version tags) |
 | `.claude/settings.json` | keeps Claude from naming itself as an author in commits and pull requests, and lets it write in the folder with the worktrees |
 | `docs/setup-gh.md` | how to install the GitHub CLI (optional) |
 

@@ -13,9 +13,9 @@ on:
 permissions:
   contents: write
   pull-requests: read
-  # IF copilot
+  # IF issue-type
   issues: read
-  # END copilot
+  # END issue-type
 
 # Two merges in quick succession must not compute the same version. Without
 # queue: max, a new run cancels the one already waiting and its version is lost.
@@ -64,10 +64,9 @@ jobs:
           NUMBER: ${{ needs.find.outputs.number }}
         run: gh pr view "$NUMBER" --json title,body,url,headRefName,labels > "$RUNNER_TEMP/pr.json"
 
-      # IF copilot
-      # Copilot's cloud agent works on copilot/... branches. They have no type, so
-      # it comes from the issue. Without an answer the version is a PATCH: a failed
-      # lookup must not stop the release.
+      # IF issue-type
+      # Where the branch name has no type, it comes from the issue. Without an
+      # answer the version is a PATCH: a failed lookup must not stop the release.
       - name: Read the type of the closed issue
         id: issue
         env:
@@ -84,23 +83,29 @@ jobs:
             fi
           done
 
-      # END copilot
+      # END issue-type
       - name: Compute the next version
         id: version
-        # IF copilot
+        # IF issue-type
         env:
           ISSUE_TYPE: ${{ steps.issue.outputs.type }}
-        # END copilot
+        # END issue-type
         run: |
           head_ref="$(jq -r .headRefName "$RUNNER_TEMP/pr.json")"
           breaking="$(jq -r 'if any(.labels[]; .name == "breaking") then "breaking" else "not-breaking" end' "$RUNNER_TEMP/pr.json")"
           latest="$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)"
+          # IF branch-types
           # IF claude-only
           next="$(bash .github/scripts/next-version.sh "$latest" "$head_ref" "$breaking")"
           # END claude-only
           # IF copilot
           next="$(bash .github/scripts/next-version.sh "$latest" "$head_ref" "$breaking" "$ISSUE_TYPE")"
           # END copilot
+          # END branch-types
+          # IF own-branch-names
+          # No branch is passed on: only the issue says what kind of change this is.
+          next="$(bash .github/scripts/next-version.sh "$latest" "" "$breaking" "$ISSUE_TYPE")"
+          # END own-branch-names
           echo "Latest: ${latest:-none}, branch: $head_ref, $breaking -> $next"
           echo "tag=$next" >> "$GITHUB_OUTPUT"
 

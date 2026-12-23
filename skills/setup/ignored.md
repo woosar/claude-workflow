@@ -4,7 +4,7 @@ Read this only when the user wants the workflow ignored. The files then exist on
 
 ## What is left out
 
-- **Questions:** skip the gh guide, the release system, Rust versions, line endings and what counts as breaking. Whatever creates versions now stays as it is.
+- **Questions:** skip the gh guide, version tags, Rust versions, line endings and what counts as breaking. Whatever creates versions now stays as it is.
 - **Labels and merge settings (step 5):** change no labels and no settings.
 - **Files:** no issue or pull request templates, nothing in `.github/workflows/`, `.github/scripts/` or `docs/`, and no change to `CLAUDE.md`, `.gitattributes` or any other file that is in git.
 
@@ -19,13 +19,12 @@ Read this only when the user wants the workflow ignored. The files then exist on
 
 Write these files straight into the main checkout, not into a worktree, and keep what is already in `settings.local.json`. If git tracks a file with one of these names, stop and ask: it belongs to everyone.
 
-- **Optional blocks:** keep `ignored`. Delete `shared`, `gh-guide`, `code-rules` and both `versions-` blocks. The `ignored` blocks already say where an agent in a worktree finds the code rules.
+- **Optional blocks:** keep `ignored` and `no-tags`. Delete `shared`, `tags`, `gh-guide`, `code-rules` and both `versions-` blocks. The `ignored` blocks already say where an agent in a worktree finds the code rules.
 - **The repo's shared rules win.** Where `CLAUDE.md`, `CONTRIBUTING.md` or another file in git contradicts the workflow, change the installed copy and not that file. If the conflict is about a guardrail, ask.
 - **Describe the repo as it is:**
   - Only labels that exist. Change the table with the type labels to match, and drop it if nothing fits.
   - The merge method the repo uses. Reword every sentence that mentions squash merges if it uses another one.
   - If the repo has its own issue or pull request templates, say that they are used, in place of the sections listed in the workflow.
-  - If the repo has its own names for branches, use those.
 
 ## The entry in `.gitignore`
 
@@ -67,7 +66,7 @@ Then tell the user:
 
 ### From shared to ignored
 
-1. Show what gets removed from the repo: every file that came from the setup, the section in `CLAUDE.md`, the `attribution` entry and the worktree folder in `.claude/settings.json`, and `includeCoAuthoredBy` in `.github/copilot/settings.json`. Say that merges no longer create version tags or releases, and that everyone else loses the workflow too. If the user wants to keep some of it for the others, such as the issue templates, leave that in git and let the rules describe it. Labels and repo settings stay as they are.
+1. Show what gets removed from the repo: every file that came from the setup, the section in `CLAUDE.md`, the `attribution` entry and the worktree folder in `.claude/settings.json`, and `includeCoAuthoredBy` in `.github/copilot/settings.json`. Say that everyone else loses the workflow too, and that merges no longer create version tags or releases if they do so now. If the user wants to keep some of it for the others, such as the issue templates, leave that in git and let the rules describe it. Labels and repo settings stay as they are.
 2. Copy the rule files and the workflow folder to a folder outside the repo and adapt the copies there as described above, so the project's own changes stay. Don't touch the originals in the main checkout yet.
 3. Remove the files and add the entry in `.gitignore` through one issue and one pull request, following the rules that still apply.
 4. **The files disappear from the main checkout when the user pulls the merge,** because git deletes what it no longer tracks. Tell them where the copies are and to come back after the merge. Then pull, put the copies in place, add the local settings as "Install" and "With Copilot" say, and check everything.
@@ -76,4 +75,4 @@ Switching to an older branch that still has the files replaces the ignored ones,
 
 ### From ignored to shared
 
-Do the setup in `SKILL.md` from step 1, including the questions that were skipped. Use the installed rule and workflow files as the starting point instead of the templates, so the project's own changes stay, and add the `shared` blocks in place of the `ignored` ones. The pull request also removes the entry from `.gitignore`. Keep a copy of the local files until it is merged and pulled: the merged version replaces them. Afterwards, remove the `attribution` entry and the worktree folder from `.claude/settings.local.json`, because `.claude/settings.json` has them now, and `includeCoAuthoredBy` from `.github/copilot/settings.local.json` for the same reason.
+Do the setup in `SKILL.md` from step 1, including the questions that were skipped. Use the installed rule and workflow files as the starting point instead of the templates, so the project's own changes stay, and add the `shared` blocks in place of the `ignored` ones. If the user chooses version tags, the `tags` blocks also replace the `no-tags` ones. The pull request also removes the entry from `.gitignore`. Keep a copy of the local files until it is merged and pulled: the merged version replaces them. Afterwards, remove the `attribution` entry and the worktree folder from `.claude/settings.local.json`, because `.claude/settings.json` has them now, and `includeCoAuthoredBy` from `.github/copilot/settings.local.json` for the same reason.
