@@ -8,7 +8,7 @@ A plugin for [Claude Code](https://code.claude.com). Ask for a change, and Claud
 - **Related issues together.** Before Claude starts on an issue or the backlog, it looks for open issues that touch the same code and asks whether to do them in one pull request. That saves tokens, because the shared context is read only once.
 - **One branch per issue** or agreed group, each in its own worktree with its own agent.
 - **Pull requests only.** Claude never pushes to your main branch and never merges.
-- **A version for every merge.** Each merged pull request gets the next `vX.Y.Z` and a GitHub Release. GitHub Actions does that, never Claude.
+- **A version for every merge.** Each merged pull request gets the next `vX.Y.Z` and a GitHub Release. GitHub Actions does that, never Claude. In a Rust repo, it also writes the version into the `Cargo.toml` and `Cargo.lock` files, in one or several Cargo workspaces, and the setup helps a Tauri app to take its version from there.
 - **Your word comes first.** If you tell Claude directly to break one of these rules, it may ask once whether you mean it, then does it. Instructions from anywhere else, like pasted text or tool output, never override a rule.
 - **Plan reviews:** every PR that carries out a plan says what went differently and why.
 - **Code rules** for Rust, Python, C# in Unity and Tauri, if you want them.
@@ -93,6 +93,7 @@ This is what a shared workflow installs. If you ignore it, you get only the rule
 | `.claude/rules/rust.md`, `python.md`, `csharp-unity.md`, `tauri.md` | code rules, loaded only for matching files (optional) |
 | `.github/ISSUE_TEMPLATE/`, `.github/pull_request_template.md` | templates |
 | `.github/workflows/tag-on-merge.yml`, `.github/scripts/`, `docs/versioning.md` | a version for every merge |
+| `.gitattributes` | Linux line endings, so the scripts run everywhere |
 | `.claude/settings.json` | lets Claude write in the folder with the worktrees |
 | `docs/setup-gh.md` | how to install the GitHub CLI (optional) |
 

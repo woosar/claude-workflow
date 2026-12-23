@@ -4,9 +4,9 @@ Read this only when the user wants the workflow ignored. The files then exist on
 
 ## What is left out
 
-- **Questions:** skip the gh guide, the release system and what counts as breaking. Whatever creates versions now stays as it is.
+- **Questions:** skip the gh guide, the release system, Rust versions, line endings and what counts as breaking. Whatever creates versions now stays as it is.
 - **Labels and merge settings (step 5):** change no labels and no settings.
-- **Files:** no issue or pull request templates, nothing in `.github/workflows/`, `.github/scripts/` or `docs/`, and no change to `CLAUDE.md` or any other file that is in git.
+- **Files:** no issue or pull request templates, nothing in `.github/workflows/`, `.github/scripts/` or `docs/`, and no change to `CLAUDE.md`, `.gitattributes` or any other file that is in git.
 
 ## Install
 
