@@ -39,7 +39,7 @@ gh issue create --title "{{feature-title}}" --label enhancement --body-file <fil
 
 Every issue starts with a fresh context, so two issues on the same code make you read it twice. Cut new issues so that each one uses its context well:
 
-- **Group** findings that touch the same files or types, or need the same background, in one issue.
+- **Group** findings that touch the same files or types, or need the same background, in one issue. Label it `enhancement` if any part is a feature.
 - **Keep unrelated work apart,** even if each part is small.
 - **Split** what doesn't fit in one session or in one pull request that can be reviewed in one go. More than about seven acceptance criteria is a warning sign, not a limit.
 - **Link the issues it depends on** in the body (`Depends on #N.`), so the order is clear.
