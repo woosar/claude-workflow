@@ -541,18 +541,179 @@ check "branch types, no own branch names" "" \
 # tag-on-merge.yml for each kind of branch names and assistant
 tag_steps() { # <block>...: what the workflow without these blocks says about the type
   without "$@" < "$templates/tag-on-merge.yml" \
-    | grep -oE 'issues: read|name: Read the type.*|ISSUE_TYPE: .*|next-version\.sh ".*"' | sed 's/)"$//'
+    | grep -oE 'issues: read|issue_type=""|next-version\.sh ".*"' | sed 's/)"$//'
 }
 issue_steps='issues: read
-name: Read the type of the closed issue
-ISSUE_TYPE: ${{ steps.issue.outputs.type }}'
+issue_type=""'
 from_branch='next-version.sh "$latest" "$head_ref" "$breaking"'
 check "branch types" "$from_branch" "$(tag_steps own-branch-names issue-type copilot)"
 check "branch types with Copilot" "$issue_steps
-$from_branch \"\$ISSUE_TYPE\"" "$(tag_steps own-branch-names claude-only)"
+$from_branch \"\$issue_type\"" "$(tag_steps own-branch-names claude-only)"
 for assistant in claude-only copilot; do
   check "own branch names never pass the branch, without $assistant" "$issue_steps
-next-version.sh \"\$latest\" \"\" \"\$breaking\" \"\$ISSUE_TYPE\"" "$(tag_steps branch-types "$assistant")"
+next-version.sh \"\$latest\" \"\" \"\$breaking\" \"\$issue_type\"" "$(tag_steps branch-types "$assistant")"
+done
+
+# This repo's copy of tag-on-merge.yml is the template, filled in.
+check "tag-on-merge.yml matches its template" "" "$(diff \
+  <(without issue-type copilot own-branch-names versions-tag-only < "$templates/tag-on-merge.yml" \
+    | sed -E '/^ *# (IF|END) /d; s/\{\{base\}\}/master/') .github/workflows/tag-on-merge.yml || true)"
+
+# Run its steps in a real repo, with a fake gh that reads pull requests from files.
+tags="$work/tags"
+mkdir -p "$tags/bin" "$tags/prs" "$tags/releases" "$tags/tmp"
+cat > "$tags/bin/gh" <<'T'
+#!/usr/bin/env bash
+set -euo pipefail
+query=""
+for ((i = 1; i <= $#; i++)); do
+  if [[ "${!i}" == --jq ]]; then j=$((i + 1)); query="${!j}"; fi
+done
+case "$1 $2" in
+  "api "*)
+    sha="${2%/pulls}"
+    jq -s --arg sha "${sha##*/}" '[.[] | select(.merge_commit_sha == $sha)]' "$FAKE"/prs/*.json | jq -r "$query" ;;
+  "pr view") jq -r "${query:-.}" "$FAKE/prs/$3.json" ;;
+  "issue view") if [[ "$3" == 8 ]]; then echo enhancement; else echo bug; fi ;;
+  "release view") [[ -e "$FAKE/releases/$3" ]] ;;
+  "release create")
+    if [[ -e "$FAKE/no-releases" ]]; then exit 1; fi
+    echo "$6" > "$FAKE/releases/$3" ;;
+  *) exit 1 ;;
+esac
+T
+printf '#!/usr/bin/env bash\n' > "$tags/bin/sleep"
+chmod +x "$tags/bin/"*
+run_block() { # <step>: the script of this step, from a workflow on stdin
+  tr -d '\r' | awk -v step="      - name: $1" '
+    $0 == step { on = 1; next }
+    on && /^      - |^  [a-z]/ { exit }
+    on && script { sub(/^          /, ""); print }
+    on && /^        run: \|/ { script = 1 }'
+}
+tag_repo() { # <name> <block to drop>...: a repo whose origin has the tag v0.4.0
+  local name="$1"
+  shift
+  rm -rf "$tags/prs"/* "$tags/releases"/*
+  git init -q --bare "$tags/$name.git"
+  git init -q -b main "$tags/$name"
+  cd "$tags/$name"
+  git config user.name t
+  git config user.email t@example.com
+  git config commit.gpgsign false
+  git config tag.gpgsign false
+  git config core.autocrlf false
+  git remote add origin "$tags/$name.git"
+  mkdir -p .github/scripts
+  cp "$root/$templates/next-version.sh" .github/scripts/
+  echo 'echo "$1" > version' > .github/scripts/stamp-version.sh
+  echo v0.4.0 > version
+  git add -A
+  git commit -qm start
+  git tag -a v0.4.0 -m "Older version"
+  git push -q origin main v0.4.0
+  without "$@" < "$root/$templates/tag-on-merge.yml" | sed 's/{{base}}/main/' > "$tags/workflow.yml"
+  run_block "Find the pull requests behind this push" < "$tags/workflow.yml" > "$tags/find.sh"
+  run_block "Tag and release each pull request" < "$tags/workflow.yml" > "$tags/tag.sh"
+}
+merged() { # <number> <branch> [label] [body]: commits it like a squash merge
+  echo "$1" > "file-$1"
+  git add -A
+  git commit -qm "Change $1"
+  jq -n --argjson number "$1" --arg branch "$2" --arg label "${3:-}" --arg body "${4:-}" --arg sha "$(git rev-parse HEAD)" \
+    '{number: $number, title: "Change \($number)", body: $body, url: "https://github.com/a/b/pull/\($number)", headRefName: $branch,
+      labels: [$label | select(. != "") | {name: .}], merged_at: "now", merge_commit_sha: $sha, closingIssuesReferences: []}' \
+    > "$tags/prs/$1.json"
+}
+push_runs() { # <commit before the push>: pushes and runs both jobs, like GitHub
+  git push -q origin main
+  git rev-list --reverse "$1..HEAD" | jq -R '{id: .}' | jq -s '{commits: .}' > "$tags/event.json"
+  tag_run
+}
+tag_run() { # prints ok or failed, and keeps the output
+  : > "$tags/output"
+  (
+    export PATH="$tags/bin:$PATH" FAKE="$tags" RUNNER_TEMP="$tags/tmp" GITHUB_REPOSITORY=a/b
+    export GITHUB_EVENT_PATH="$tags/event.json" GITHUB_OUTPUT="$tags/output"
+    GITHUB_SHA="$(git rev-parse HEAD)"
+    export GITHUB_SHA
+    bash -e "$tags/find.sh"
+    PULLS="$(sed '1d;$d' "$tags/output")"
+    export PULLS
+    if [[ -n "$PULLS" ]]; then bash -e "$tags/tag.sh"; fi
+  ) > "$tags/log" 2>&1 && echo ok || echo failed
+}
+tag_list() { # every tag on origin with its title and the commit it is on
+  local tag
+  for tag in $(git -C "$tags/$1.git" tag --sort=v:refname); do
+    git -C "$tags/$1.git" log -1 --format="$tag $(git -C "$tags/$1.git" tag -l --format='%(contents:subject)' "$tag"): %s" "$tag^{commit}"
+  done
+}
+root="$PWD"
+if command -v jq > /dev/null; then
+  tag_only=(issue-type copilot own-branch-names versions-stamped)
+  tag_repo only "${tag_only[@]}"
+  start="$(git rev-parse HEAD)"
+  merged 1 feature/1-a
+  merged 2 fix/2-b
+  merged 3 feature/3-c breaking
+  check "a stack merged at once" ok "$(push_runs "$start")"
+  only='v0.4.0 Older version: start
+v0.5.0 Change 1: Change 1
+v0.5.1 Change 2: Change 2
+v0.6.0 Change 3: Change 3'
+  check "each pull request of a stack gets a version, from the bottom" "$only" "$(tag_list only)"
+  check "each pull request of a stack gets a release" "v0.5.0 v0.5.1 v0.6.0" "$(cd "$tags/releases" && echo *)"
+  rm "$tags/releases/v0.5.1"
+  check "a re-run works" ok "$(tag_run)"
+  check "a re-run gives no second version" "$only" "$(tag_list only)"
+  check "a re-run adds a missing release" "v0.5.1: Change 2" "$(cat "$tags/releases/v0.5.1")"
+  start="$(git rev-parse HEAD)"
+  merged 4 fix/4-d
+  check "a single merge" ok "$(push_runs "$start")"
+  check "a single merge gets one version" "$only
+v0.6.1 Change 4: Change 4" "$(tag_list only)"
+  start="$(git rev-parse HEAD)"
+  git commit -q --allow-empty -m "Direct push"
+  check "a push without a pull request" ok "$(push_runs "$start")"
+  check "a push without a pull request gets a warning" "::warning::$(git rev-parse HEAD) is not a merged pull request, so it gets no version." \
+    "$(cat "$tags/log")"
+  check "a push without a pull request gets no version" 5 "$(git -C "$tags/only.git" tag | wc -l | tr -d ' ')"
+  cd "$root"
+
+  tag_repo stamped issue-type copilot own-branch-names versions-tag-only
+  start="$(git rev-parse HEAD)"
+  merged 1 feature/1-a
+  merged 2 fix/2-b
+  touch "$tags/no-releases"
+  check "a failed release stops the run" failed "$(push_runs "$start")"
+  rm "$tags/no-releases"
+  check "a re-run finishes a stack" ok "$(tag_run)"
+  check "versions that are written into files, for a stack" 'v0.4.0 Older version: start
+v0.5.0 Change 1: Release v0.5.0
+v0.5.1 Change 2: Release v0.5.1' "$(tag_list stamped)"
+  check "each tag has its own version in the files" "v0.5.0 v0.5.1" \
+    "$(git -C "$tags/stamped.git" show v0.5.0:version) $(git -C "$tags/stamped.git" show v0.5.1:version)"
+  cd "$root"
+
+  tag_repo issues branch-types claude-only versions-stamped
+  start="$(git rev-parse HEAD)"
+  merged 1 someone/a "" "Closes #8"
+  merged 2 feature/b "" "Fixes #9"
+  check "versions from the issues of a stack" ok "$(push_runs "$start")"
+  check "a stacked pull request takes the type from the issue in its body" 'v0.4.0 Older version: start
+v0.5.0 Change 1: Change 1
+v0.5.1 Change 2: Change 2' "$(tag_list issues)"
+  cd "$root"
+else
+  echo "skip the steps of tag-on-merge.yml: jq is missing"
+fi
+
+# The command for the whole backlog
+check "the skill issues has its name" "name: issues" "$(tr -d '\r' < skills/issues/SKILL.md | sed -n 2p)"
+for file in starting-work finishing-work; do
+  check "$file.md allows /dev-workflow:issues" yes \
+    "$(grep -qF '`/dev-workflow:issues`' "$templates/$file.md" && echo yes || echo no)"
 done
 
 # These parts are installed whatever the user answers, so they are in no optional block.

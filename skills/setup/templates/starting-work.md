@@ -80,6 +80,8 @@ Every issue handled by itself reads its code and background from scratch. Issues
 
 A request for a new change that has no issue yet starts without this search.
 
+If the user starts `/dev-workflow:issues`, that command replaces this search: it plans all open issues at once and builds them as a stack of pull requests. Where it says something else about grouping, planning, worktrees or the base of a pull request, follow it.
+
 A group is then handled like one issue: one branch, one pull request, and one interview and plan with a section for each issue. Being in a group settles nothing about an issue, so ask about every decision it leaves open. The issues themselves stay as they are: don't merge, rewrite or refile them.
 
 - **An issue turns out much bigger than planned, or is blocked:** drop it from the group without asking and finish the others. Leave it open with a comment on what you found, and explain it in the plan review.
@@ -180,7 +182,7 @@ Work on every issue, or group of issues, in its own git worktree on a new branch
   git worktree add --no-track -b {{fix-branch}} ../{{repo-dir}}.wt/{{fix-dir}} origin/{{base}}
   ```
 
-- **Always deploy a new agent to a new worktree,** one agent per worktree, even when only one issue is in progress. The main session creates the issue, the branch and the worktree, then starts the agent and stays in the main checkout to coordinate. An agent that was deployed to a worktree does the work itself and doesn't deploy another one.
+- **Always deploy a new agent to a new worktree,** one agent per worktree, even when only one issue is in progress. Only the agents of a stack from `/dev-workflow:issues` share one, one after another. The main session creates the issue, the branch and the worktree, then starts the agent and stays in the main checkout to coordinate. An agent that was deployed to a worktree does the work itself and doesn't deploy another one.
 - Tell the agent the path of its worktree, the issue number, or all of them for a group, and the decisions already made, because it starts without the conversation. Tell it to read `.claude/workflow/finishing-work.md` before its first commit, and not this file. It must not edit anything outside its worktree: two agents in one checkout overwrite each other's files and commit each other's changes.
 <!-- IF ignored -->
 - **The rules aren't in a worktree,** because they aren't in git. Give the agent the full path of `.claude/` in the main checkout. Tell it to read `rules/git-workflow.md` and the code rules in `rules/` that fit its files there before it starts, and `workflow/finishing-work.md` before its first commit. It must not copy them into its worktree.

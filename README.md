@@ -6,6 +6,7 @@ A plugin for [Claude Code](https://code.claude.com). Ask for a change, and Claud
 - **An up-to-date start.** Claude checks that your main branch matches GitHub before it reads code or plans.
 - **A plan before the work.** Issues are often vague. Say "address issue 12", and Claude goes into plan mode, interviews you about the open decisions and shows you a plan. Once you approve, it starts right away.
 - **Related issues together.** Before Claude starts on an issue or the backlog, it looks for open issues that touch the same code and asks whether to do them in one pull request. That saves tokens, because the shared context is read only once.
+- **The whole backlog at once.** `/dev-workflow:issues` plans all open issues in one go and builds them as a few [stacked pull requests](#all-issues-at-once).
 - **One branch per issue** or agreed group, each in its own worktree with its own agent. Branches are named `feature/12-csv-export`, or the way your team already does it.
 - **Pull requests only.** Claude never pushes to your main branch and never merges.
 - **A version for every merge,** if you want. Each merged pull request gets the next `vX.Y.Z` and a GitHub Release. GitHub Actions does that, never Claude. In a Rust repo, it also writes the version into the `Cargo.toml` and `Cargo.lock` files, in one or several Cargo workspaces, and the setup helps a Tauri app to take its version from there.
@@ -70,6 +71,20 @@ Claude offers the setup once per repo, and an update once per repo and minor ver
 If your repo already has a release tool such as semantic-release, or is a monorepo whose packages are released separately, the setup recommends to go without version tags. Your releases then stay as they are, and nothing about versions is installed. It never replaces a release tool without asking.
 
 To change your answers later, run the setup again.
+
+## All issues at once
+
+```text
+/dev-workflow:issues
+```
+
+Claude reads all open issues, interviews you once, and shows you one plan. With numbers, as in `/dev-workflow:issues 12 14 20`, it takes only those.
+
+- **As few pull requests as possible.** Issues that touch the same code share one, so that code is read only once. Unrelated issues get their own.
+- **One stack.** Each pull request builds on the one below, and GitHub shows them as a stack. Claude picks the order. When you merge one, everything below it is merged too, so merging the top one lands them all. Each still gets its own version.
+- **An agent per pull request, in serial or in parallel.** That is the one question. Serial needs only one worktree. Parallel is faster, but only pull requests that don't depend on each other can run at the same time, and Claude has to rebase them into one stack at the end.
+
+It needs the extension [`gh stack`](https://github.com/github/gh-stack) and offers to install it. The repo has to be set up with the workflow first.
 
 ## Projects that aren't on GitHub yet
 
@@ -138,7 +153,7 @@ If you want to edit the skill yourself, copy it with [skills.sh](https://skills.
 npx skills@latest add woosar/claude-workflow
 ```
 
-Take both skills, `setup` and `update`. Then run `/setup` in your repo. Claude doesn't offer it by itself this way. Use either the copy or the plugin, or you get the skill twice.
+Take all three skills, `setup`, `update` and `issues`. Then run `/setup` in your repo. Claude doesn't offer it by itself this way. Use either the copy or the plugin, or you get the skill twice.
 
 ## License
 
