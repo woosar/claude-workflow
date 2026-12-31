@@ -29,12 +29,14 @@ The workflow reads the labels of the merged pull request and of the issue that i
 | Any other pull request | PATCH | `v1.4.2` → `v1.4.3` |
 <!-- END own-branch-names -->
 
-- The tag message is the PR title, and the Release notes are the PR body, so the pull request template does double duty as the changelog.
+- The tag message is the PR title and its link, and the Release notes are the PR body, so the pull request template does double duty as the changelog.
+- A stack of pull requests that is merged at once gets one version for each of them, from bottom to top.
 <!-- IF versions-tag-only -->
 - The tag goes on the squash commit on `{{base}}`.
 <!-- END versions-tag-only -->
 <!-- IF versions-stamped -->
 - Before tagging, the workflow writes the version into {{manifests}} and commits that to `{{base}}` as `Release vX.Y.Z`. The tag goes on that commit. Never change these versions by hand or on a branch.
+  In a stack that is merged at once, these commits come after all of its merged pull requests, from bottom to top. So the tag of a lower one already contains the code of the ones above it.
 <!-- END versions-stamped -->
 <!-- IF branch-types -->
 <!-- IF copilot -->

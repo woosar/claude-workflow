@@ -240,7 +240,7 @@ Only with version tags. Without them, skip "Rust" below too, and leave whatever 
 - The workflow counts up from the highest `vX.Y.Z` tag on GitHub, and from `v0.0.0` if there is none. Existing local tags have to be on GitHub first.
 - If a manifest or a published release has a higher version than the highest tag, the first merge would go back to a lower one. Ask the user to push a starting tag with the current version before they merge, and give them the commands. Don't push it yourself.
 - Remove whatever creates versions now, as agreed in step 3.
-- `tag-on-merge.yml` runs on the push that a merge makes. A push without a pull request gets no version.
+- `tag-on-merge.yml` runs on the push that a merge makes. A push without a pull request gets no version, and a stack that is merged at once gets one for each of its pull requests.
 - For a manifest other than `Cargo.toml`, write a small `stamp-version.sh` that takes `vX.Y.Z` and updates the manifest and its lockfile.
 - With `versions-stamped`, the workflow pushes to the base branch. If that branch is protected, the push fails unless GitHub Actions may bypass the rule. Prefer `versions-tag-only` there.
 
@@ -277,7 +277,7 @@ Only with version tags. Without them, skip "Rust" below too, and leave whatever 
 - Every workflow file that `git-workflow.md` names exists at that path.
 - Read the finished rules once from top to bottom: no contradictions, nothing that isn't true for this repo.
 
-Commit, push and open the PR with the new template. Merging is the user's step. With version tags, tell them that the merge should create the first one. Also tell them what is left to do afterwards, such as turning off a replaced hook in their clone. Never create a missing tag yourself: look at the workflow run instead.
+Commit, push and open the PR with the new template. Merging is the user's step. Mention that `/dev-workflow:issues` plans all open issues at once and builds them as stacked pull requests. With version tags, tell them that the merge should create the first one. Also tell them what is left to do afterwards, such as turning off a replaced hook in their clone. Never create a missing tag yourself: look at the workflow run instead.
 
 ## Updating
 

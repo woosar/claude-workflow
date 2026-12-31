@@ -12,8 +12,10 @@ The workflow reads the merged pull request's branch type and its labels:
 | Branch `feature/...` | MINOR | `v1.4.2` → `v1.5.0` |
 | Branch `fix/...`, `chore/...`, `docs/...`, or no type prefix | PATCH | `v1.4.2` → `v1.4.3` |
 
-- The tag message is the PR title, and the Release notes are the PR body, so the pull request template does double duty as the changelog.
+- The tag message is the PR title and its link, and the Release notes are the PR body, so the pull request template does double duty as the changelog.
+- A stack of pull requests that is merged at once gets one version for each of them, from bottom to top.
 - Before tagging, the workflow writes the version into `.claude-plugin/plugin.json` and commits that to `master` as `Release vX.Y.Z`. The tag goes on that commit. Never change these versions by hand or on a branch.
+  In a stack that is merged at once, these commits come after all of its merged pull requests, from bottom to top. So the tag of a lower one already contains the code of the ones above it.
 - The bump logic lives in `.github/scripts/next-version.sh`, which you can run locally:
 
   ```sh

@@ -41,7 +41,7 @@ Be honest and brief: a skipped step or a failed check belongs here even if the P
 
 ## Pull requests
 
-- Open with `gh pr create --base {{base}}`. Open a normal PR, not a draft, unless the work is knowingly unfinished.
+- Open with `gh pr create --base {{base}}`. In a stack from `/dev-workflow:issues`, the base is the branch below. Open a normal PR, not a draft, unless the work is knowingly unfinished.
 - **Title:** imperative, 72 characters or less, in the same style as a commit subject. PRs are squash-merged, so the title becomes the commit subject on `{{base}}`.
 <!-- IF shared -->
 - **Body:** follow `.github/pull_request_template.md`:

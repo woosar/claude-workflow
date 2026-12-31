@@ -1,6 +1,6 @@
 # claude-workflow
 
-A Claude Code plugin, `dev-workflow`, that installs a Git and GitHub workflow and code rules in other repos. The product is the text in `skills/`, where `setup` holds the templates and `update` builds on it, and the hook in `hooks/` that offers both.
+A Claude Code plugin, `dev-workflow`, that installs a Git and GitHub workflow and code rules in other repos. The product is the text in `skills/`, where `setup` holds the templates, `update` builds on it and `issues` plans a whole backlog, and the hook in `hooks/` that offers the first two.
 
 ## Rules
 
