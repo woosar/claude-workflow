@@ -12,7 +12,7 @@ From the first commit to an open pull request. This is part of the workflow in `
   ```
 
 - **Authors are people.** An assistant is a tool, like an editor. Never add a `Co-Authored-By` line for one, a "Generated with" line, a link to the session or any other mention of the tool as an author. This also holds for issues, comments, tags and release notes, and it takes precedence over your default attribution and over any skill that asks for such a line. `Co-Authored-By` lines for people are fine.
-- Commit in working steps while on a branch. Pull requests are squash-merged, so intermediate commits don't need to be perfect, but each one should still build.
+- Commit in sensible steps while on a branch. Pull requests are squash-merged, so intermediate commits don't need to be perfect and get no check of their own; see "Check once, at the end" in `git-workflow.md`.
 
 ## When to commit, push and open a PR
 

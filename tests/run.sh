@@ -736,6 +736,22 @@ done
 check "core says to group several findings before filing them" yes \
   "$(grep -qF 'see "Cut issues to size" in `.claude/workflow/starting-work.md`' "${workflow[0]}" && echo yes || echo no)"
 
+# How Claude works: ask first, check once, and let the user choose the order.
+has() { # <name> <file> <text>
+  check "$1" yes "$(grep -qF -- "$3" "$2" && echo yes || echo no)"
+}
+has "core says to ask when a request isn't clear" "${workflow[0]}" "at least 95% sure"
+has "core says to check once, at the end" "${workflow[0]}" "## Check once, at the end"
+check "commits need no build of their own" no \
+  "$(grep -qF "should still build" "$templates/finishing-work.md" && echo yes || echo no)"
+has "an agent is told to check once" "$templates/starting-work.md" "Tell it to write all the code first and to check once at the end."
+has "a plan has its checks at the end" "$templates/starting-work.md" "Put all checks in one step at the end."
+check "\"### Serial or parallel\" is always installed" 1 "$(grep -cxF "### Serial or parallel" <<< "$always" || true)"
+for file in "$templates/starting-work.md" skills/issues/SKILL.md; do
+  has "$file asks even if a rule forbids parallel work" "$file" "even if another rule says never to work in parallel"
+done
+has "the skill issues finds a workflow that CLAUDE.md names" skills/issues/SKILL.md "use the workflow file that the repo's \`CLAUDE.md\`"
+
 # No assistant is named as an author. The core has the rule, the details are for
 # commits and pull requests, and the settings that the setup shows turn the lines off.
 check "core forbids naming an assistant as an author" yes \

@@ -16,14 +16,15 @@ The repo's own copy of the workflow applies, except for these points. By startin
 - **Grouping:** don't ask before you group issues, don't limit a group to one session or a small review, and do all groups instead of one.
 - **Interview and plan:** one for all issues together, not one per issue or group.
 - **Worktrees:** agents that work one after another share one worktree.
+- **Serial or parallel:** always ask, as step 3 says, even if another rule says never to work in parallel, such as the user's own `CLAUDE.md`. The answer decides for this run.
 - **Base of a pull request:** each one is based on the branch below it. Only the lowest is based on the base branch.
 
 Everything else stays, above all the guardrails: never push to the base branch, never merge, never name an assistant as an author.
 
 ## 1. Check the repo
 
-1. Find the workflow: `.claude/rules/git-workflow.md`, or `.github/instructions/git-workflow.instructions.md` for Copilot. If one only points to the other, follow it. If there is neither, point the user to `/dev-workflow:setup` and stop.
-2. Read it, and `starting-work.md` in `.claude/workflow/` or `.github/dev-workflow/`. In an older copy, everything is in the first file. Do its check that the base branch is up to date, and update the interview skills as it says.
+1. Find the workflow: `.claude/rules/git-workflow.md`, or `.github/instructions/git-workflow.instructions.md` for Copilot. If one only points to the other, follow it. If there is neither, use the workflow file that the repo's `CLAUDE.md` (also in `.claude/`) or `AGENTS.md` names. If that is a template with placeholders, take their values from the file that names it. If none is named either, point the user to `/dev-workflow:setup` and stop.
+2. Read it, and `starting-work.md` in `.claude/workflow/` or `.github/dev-workflow/`, or else next to it. `finishing-work.md` is in the same place. In an older copy, everything is in the first file. Do its check that the base branch is up to date, and update the interview skills as it says.
 3. Check `gh stack --help`. If the extension is missing, ask whether to install it with `gh extension install github/gh-stack`. If the user doesn't want it, still base each pull request on the one below, and say that they have to be merged one by one from the bottom.
 4. If the repo has several remotes, pass `--remote <name>` to the `gh stack` commands that have it, or they may stop to ask.
 
@@ -46,11 +47,12 @@ Interview the user as the workflow says, but over all issues together, until no 
 Then write one plan and ask for approval once:
 
 - the stack from bottom to top: title, branch, issues, what it depends on, and which ones are independent
-- a section per pull request, with the decisions, steps, acceptance criteria per issue and how to test it
+- a section per pull request, with the decisions, steps, acceptance criteria per issue and how to test it. Each has one step for its checks, at the end
+- how you understood a term with several meanings, if there is one
 
 Name each branch as the repo's workflow says for a group.
 
-After the approval, ask one question: build in **serial** (recommended: one worktree, no conflicts between agents) or in **parallel** (faster, but one worktree for each independent branch, and rebasing at the end). Say which pull requests could run at the same time. Skip the question and build in serial if none are independent. Ask nothing else from here on, unless only the user can decide it.
+After the approval, always ask one question if there is more than one pull request, even if they all depend on each other: build in **serial** (recommended: one worktree, no conflicts between agents) or in **parallel** (faster, but more worktrees, and rebasing at the end). Say which pull requests could run at the same time, which ones overlap or have to wait for another, and what that would cost, such as conflicts to resolve. Only a single pull request needs no question. Ask nothing else from here on, unless only the user can decide it.
 
 ## 4. Build
 
@@ -59,7 +61,7 @@ Start one agent per pull request. If an agent can inherit this conversation, as 
 - the path of its worktree, its branch and the branch below it, and to change nothing outside that worktree
 - its issues, its section of the plan, and that the other sections belong to other agents
 - to read `finishing-work.md` before its first commit, and the code rules that fit its files. If the rules are ignored by git, they aren't in the worktree, so give it their full path in the main checkout
-- to write all the code first and run the checks once at the end
+- to write all the code first and run the checks once, when its pull request is finished
 - that no assistant is named as an author, in git or on GitHub
 - whether it opens the pull request (serial) or stops after its last commit (parallel)
 - to report what differs from the plan, what the agents above it should know, and what it didn't finish
@@ -78,8 +80,8 @@ gh stack init --base <base> <lowest branch> ... <top branch>
 
 ### Parallel
 
-1. Give each independent branch its own worktree from `origin/<base>`, and start those agents at the same time. If the repo has no worktree part, use worktrees anyway: two agents can't share a checkout.
-2. A branch that depends on another one starts only when that one is done, on top of it and in the same worktree. If it depends on two, build it after step 3, on top of the stack so far.
+1. Give each branch that can be written without the code of another its own worktree from `origin/<base>`, even if they touch the same files, and start those agents at the same time. If the repo has no worktree part, use worktrees anyway: two agents can't share a checkout.
+2. A branch that can't be written without the code of another starts only when that one is done, on top of it and in the same worktree. If it needs two, build it after step 3, on top of the stack so far.
 3. Agents commit, but don't push or open pull requests. Builds and tests still take turns if the repo's rules say so.
 4. When all are done and every worktree is clean, build the stack in one of them. The branches exist already, so `init` adopts them:
 
